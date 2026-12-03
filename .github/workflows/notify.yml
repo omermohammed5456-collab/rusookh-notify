@@ -1,18 +1,23 @@
 name: rusookh-notify
 on:
   schedule:
-    - cron: '*/15 10-13 * * *'
-    - cron: '*/15 18-19 * * *'
-    - cron: '*/15 21 * * *'
+    # بتوقيت UTC (السودان = UTC+2): تشغيلتان لكل موعد لتعويض تأخر GitHub أو إسقاطه
+    - cron: '17 10,11 * * *'  # 12:17 و 1:17 ظهراً (إشعار منتصف اليوم)
+    - cron: '17 18,19 * * *'  # 8:17 و 9:17 مساءً (قبل 4 ساعات)
+    - cron: '17,47 21 * * *'  # 11:17 و 11:47 مساءً (قبل ساعة)
   workflow_dispatch:
     inputs:
       test:
         description: 'إرسال إشعار تجريبي'
         type: boolean
         default: false
+concurrency:
+  group: rusookh-notify
+  cancel-in-progress: false
 jobs:
   send:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
