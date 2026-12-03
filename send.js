@@ -25,16 +25,20 @@ async function send(tokens,title,body,tag){
   const bad=[];r.responses.forEach((x,i)=>{if(!x.success){console.log('فشل',x.error&&x.error.code);if(/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||''))bad.push(tokens[i])}});
   return bad}
 (async()=>{
-  if(TEST){const s=await db.collection('push').get();for(const d of s.docs){const t=d.data().t||[];if(t.length)await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test')}console.log('تم إرسال التجربة');return}
+  if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length)await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('تم إرسال التجربة');return}
   const slot=SL.find(x=>mins>=x.from&&mins<x.to);if(!slot){console.log('خارج نوافذ الإرسال',today,mins);return}
   const snap=await db.collection('push').get();let n=0;
   for(const d of snap.docs){
-    const P=d.data(),tokens=P.t||[];if(!tokens.length)continue;
-    const sent=P.sent&&P.sent.d===today?P.sent:{d:today};if(sent[slot.k])continue;
-    const u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;
-    let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
-    if(!pending(S))continue;
-    const[t,b]=MSG[slot.k](),bad=await send(tokens,t,b,'rsk-'+slot.k);n++;
-    const upd={sent:{...sent,[slot.k]:true}};if(bad.length)upd.t=FV.arrayRemove(...bad);
-    await d.ref.set(upd,{merge:true})}
+    try{
+      const P=d.data(),raw=Array.isArray(P.t)?P.t:[],tokens=raw.slice(-10);if(!tokens.length)continue; // نبقي أحدث ١٠ رموز فقط
+      const sent=P.sent&&P.sent.d===today?P.sent:{d:today};if(sent[slot.k])continue;
+      const u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;
+      let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
+      if(!pending(S))continue;
+      const[t,b]=MSG[slot.k](),bad=await send(tokens,t,b,'rsk-'+slot.k);n++;
+      const upd={sent:{...sent,[slot.k]:true}};
+      if(bad.length||raw.length>tokens.length)upd.t=tokens.filter(x=>!bad.includes(x));
+      await d.ref.set(upd,{merge:true})
+    }catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)} // خطأ مستخدم واحد لا يوقف الباقين
+  }
   console.log('أُرسل إلى',n,'مستخدم، الفترة',slot.k)})().catch(e=>{console.error(e);process.exit(1)});
