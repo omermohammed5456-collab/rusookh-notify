@@ -5,14 +5,36 @@ const SITE=(process.env.SITE_URL||'').replace(/\/$/,'')||'https://example.com';
 const TEST=process.argv.includes('--test');
 const TR={h:1208,1:604,2:302,3:202,4:151};
 const p2=x=>String(x).padStart(2,'0');
-const now=new Date((process.env.NOW?Date.parse(process.env.NOW):Date.now())+2*3600e3); // توقيت السودان UTC+2
+const NOWMS=process.env.NOW?Date.parse(process.env.NOW):Date.now();
+const now=new Date(NOWMS+2*3600e3); // توقيت السودان UTC+2
 const iso=t=>t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate());
 const today=iso(now),mins=now.getUTCHours()*60+now.getUTCMinutes();
 const add=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(Date.UTC(y,m-1,d+n)))};
 const diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-const SL=[{k:'a',from:720,to:960},{k:'b',from:1200,to:1320},{k:'c',from:1380,to:1435}];
+const SL=[{k:'a',from:737,to:960},{k:'b',from:1217,to:1320},{k:'c',from:1397,to:1435}]; // تبدأ ١٢:١٧ و٨:١٧ و١١:١٧
 const NOON=['نصف يومك مضى وورد اليوم في انتظارك. خطوة صغيرة الآن تشد همتك، بسم الله.','اجعل لحفظك نصيباً من يومك. ابدأ الآن ولو بالقليل، فالقليل الدائم خير.','همّتك أكبر من التأجيل. افتح رسوخ وأتمم مهام اليوم بإذن الله.'];
-const MSG={a:()=>['منتصف اليوم 🌿',NOON[diff('2026-01-01',today)%3]],b:()=>['باقي ٤ ساعات على نهاية يومك ⏳','لم تُتمّ مهام اليوم بعد. ابدأ الآن قبل أن يُحسب عليك تفريط.'],c:()=>['تحذير: باقي ساعة واحدة ⚠️','عند ١٢ منتصف الليل بتوقيت السودان يُحسب عليك تفريط. أتمم مهامك الآن.']};
+const AD=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const DW=c=>c===1?'يوم':c===2?'يومان':c<=10?AD(c)+' أيام':AD(c)+' يوماً';
+function rem(S){const r=S&&S.rm;if(!r||r.d!==today||!Array.isArray(r.l)||!r.l.length)return '';const l=r.l.slice(0,3).join('، ')+(r.l.length>3?' و'+AD(r.l.length-3)+' أخرى':'');return ' المتبقي: '+l+'.'}
+const MSG={a:S=>['منتصف اليوم 🌿',NOON[diff('2026-01-01',today)%3]+rem(S)],b:S=>['باقي ٤ ساعات على نهاية يومك ⏳','لم تُتمّ مهام اليوم بعد.'+(rem(S)||' ابدأ الآن قبل أن يُحسب عليك تفريط.')],c:S=>['تحذير: باقي ساعة واحدة ⚠️','عند ١٢ منتصف الليل بتوقيت السودان يُحسب عليك تفريط.'+(rem(S)||' أتمم مهامك الآن.')]};
+const PH=[['خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ','رواه البخاري'],['أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ','متفق عليه'],['اقْرَؤُوا الْقُرْآنَ فَإِنَّهُ يَأْتِي يَوْمَ الْقِيَامَةِ شَفِيعًا لِأَصْحَابِهِ','رواه مسلم'],['يُقَالُ لِصَاحِبِ الْقُرْآنِ: اقْرَأْ وَارْتَقِ وَرَتِّلْ كَمَا كُنْتَ تُرَتِّلُ فِي الدُّنْيَا، فَإِنَّ مَنْزِلَتَكَ عِنْدَ آخِرِ آيَةٍ تَقْرَؤُهَا','رواه أبو داود والترمذي'],['وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ','سورة القمر ١٧'],['إِنَّ مَعَ الْعُسْرِ يُسْرًا','سورة الشرح ٦'],['فَاسْتَقِمْ كَمَا أُمِرْتَ','سورة هود ١١٢'],['صفحة اليوم خطوة قريبة من ختمتك، فلا تؤجّلها.',''],['لا تقارن سرعتك بغيرك، يكفيك أن تستمر.',''],['تكرارك اليوم هو رسوخ حفظك غداً.',''],['كل مرة تراجع فيها تُثبّت ما حفظت.','']];
+const MILE=[7,14,30,50,100,200,365];
+function streak(S){let c=0,k=today;if(!(S.dn&&S.dn[k]))k=add(k,-1);while(S.dn&&S.dn[k]){c++;k=add(k,-1);if(c>1000)break}return c}
+function quiet(m,nt){if(!nt||!nt.z)return false;const a=+nt.zs>=0?+nt.zs:1380,b=+nt.ze>=0?+nt.ze:300;return a>b?(m>=a||m<b):(m>=a&&m<b)}
+
+/* ===== أوقات الصلاة: نفس خوارزمية التطبيق (index.html) حرفياً ===== */
+const IBMT={eg:['الهيئة المصرية',19.5,17.5],mwl:['رابطة العالم الإسلامي',18,17],mk:['أم القرى',18.5,'90'],kr:['كراتشي',18,18]};
+function ibPT(y,m,d,la,lo,tz,mt,as){const R=Math.PI/180,sn=x=>Math.sin(x*R),cs=x=>Math.cos(x*R),tn=x=>Math.tan(x*R),fx=(a,b)=>a-b*Math.floor(a/b),asn=x=>Math.asin(x)/R,acs=x=>Math.acos(x)/R,at2=(a,b)=>Math.atan2(a,b)/R;let Y=y,M=m;if(M<=2){Y-=1;M+=12}const A=Math.floor(Y/100),B=2-A+Math.floor(A/4),jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+B-1524.5-lo/360;
+const sp=t=>{const D=jd+t-2451545,g=fx(357.529+.98560028*D,360),q=fx(280.459+.98564736*D,360),L=fx(q+1.915*sn(g)+.02*sn(2*g),360),e=23.439-3.6e-7*D,RA=fx(at2(cs(e)*sn(L),cs(L))/15,24);return{dc:asn(sn(e)*sn(L)),eq:q/15-RA}},md=t=>fx(12-sp(t).eq,24),sa=(g,t,c)=>{const dc=sp(t).dc,k=(-sn(g)-sn(la)*sn(dc))/(cs(la)*cs(dc));return md(t)+(c?-1:1)*acs(k)/15},as_=(f,t)=>{const dc=sp(t).dc;return sa(-Math.atan(1/(f+tn(Math.abs(la-dc))))/R,t)};
+const o=tz-lo/15,mg=sa(.833,18/24)+o,r={f:sa(mt[1],5/24,1)+o,z:md(12/24)+o,a:as_(as,13/24)+o,m:mg,i:typeof mt[2]==='number'?sa(mt[2],18/24)+o:mg+(+mt[2])/60};for(const k in r)r[k]=isFinite(r[k])?Math.round(fx(r[k],24)*60)%1440:NaN;return r}
+function ibTz(tz,y,m,d){const dt=new Date(Date.UTC(y,m-1,d,12)),p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(dt).forEach(x=>p[x.type]=+x.value);return(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-dt.getTime())/36e5}
+const PN={f:'الفجر',z:'الظهر',a:'العصر',m:'المغرب',i:'العشاء'},PW=30; // PW: أقصى تأخير مقبول بالدقائق بعد دخول الوقت
+function localNow(tz){const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date(NOWMS)).forEach(x=>p[x.type]=+x.value);return{y:p.year,m:p.month,d:p.day,min:p.hour*60+p.minute}}
+function prayerDue(S){ // الصلوات التي دخل وقتها قبل أقل من PW دقيقة بتوقيت المستخدم
+  const p=S&&S.ib&&S.ib.pr,N=(S&&S.nt)||{};if(N.p===0||!p||!+p.on||!isFinite(p.la)||!isFinite(p.lo)||!p.tz)return null;
+  try{const L=localNow(p.tz),ad=p.ad||{},h=S.ib.h||{},r=ibPT(L.y,L.m,L.d,p.la,p.lo,ibTz(p.tz,L.y,L.m,L.d),IBMT[p.m]||IBMT.eg,p.a||1),due=[];
+    for(const k in PN){let t=r[k];if(!isFinite(t))continue;t=((t+(+ad[k]||0))%1440+1440)%1440;if(L.min>=t&&L.min-t<PW&&!(h[k]>0)&&!quiet(mins,N))due.push(k)}
+    return{date:L.y+'-'+p2(L.m)+'-'+p2(L.d),due,city:p.c}}catch(e){return null}}
 function pending(S){ // true لو اليوم غير مكتمل ويحتاج تذكير
   if(!S||!S.st||!TR[S.t]||today<S.st)return false;
   const z=new Set();(S.ex||[]).forEach(x=>{for(let i=0;i<=diff(x.a,x.b);i++)z.add(add(x.a,i))});
@@ -20,25 +42,72 @@ function pending(S){ // true لو اليوم غير مكتمل ويحتاج تذ
   let c=0;for(let i=0;i<diff(S.st,today);i++){const k=add(S.st,i);if(!z.has(k)&&S.dn&&S.dn[k])c++}
   if((S.off||0)+c+1>TR[S.t]+12)return false;
   return !(S.dn&&S.dn[today])}
+function ptOf(S){const p=S&&S.ib&&S.ib.pr;if(!p||!isFinite(p.la)||!isFinite(p.lo)||!p.tz)return null;
+  try{const L=localNow(p.tz),ad=p.ad||{},r=ibPT(L.y,L.m,L.d,p.la,p.lo,ibTz(p.tz,L.y,L.m,L.d),IBMT[p.m]||IBMT.eg,p.a||1),o={};
+    for(const k in PN){const t=r[k];if(!isFinite(t))continue;o[k]=((t+(+ad[k]||0))%1440+1440)%1440}return{L,t:o}}catch(e){return null}}
+function hijri(ds){try{const g={};new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',timeZone:'UTC'}).formatToParts(new Date(ds+'T12:00:00Z')).forEach(x=>g[x.type]=parseInt(x.value));return isFinite(g.day)&&isFinite(g.month)?{d:g.day,m:g.month}:null}catch(e){return null}}
+function occasion(){ // مناسبة الغد (تُرسل مساء اليوم السابق)
+  const dow=now.getUTCDay(),h=hijri(add(today,1));
+  if(h){if(h.m===12&&h.d===9)return['bd','غداً يوم عرفة 🤲','يُستحب صيامه لغير الحاج، وهو يكفّر ذنوب سنتين بإذن الله.'];
+    if(h.m===1&&h.d===9)return['bd','غداً تاسوعاء','يُستحب صيامه مع عاشوراء.'];
+    if(h.m===1&&h.d===10)return['bd','غداً عاشوراء 🌙','صيامه يكفّر سنة ماضية بإذن الله.'];
+    if([13,14,15].includes(h.d)&&h.m!==12)return['bd','الأيام البيض 🌕','غداً من الأيام البيض، يُستحب صيامها (١٣ و١٤ و١٥ من الشهر الهجري).']}
+  if(dow===0)return['bd','غداً الاثنين 🌙','يُستحب صيام الاثنين والخميس.'];
+  if(dow===3)return['bd','غداً الخميس 🌙','يُستحب صيام الاثنين والخميس.'];
+  return null}
 async function send(tokens,title,body,tag){
   const r=await admin.messaging().sendEachForMulticast({tokens,notification:{title,body},webpush:{fcmOptions:{link:SITE+'/'},notification:{icon:SITE+'/icon-192.png',tag,dir:'rtl',lang:'ar'}}});
   const bad=[];r.responses.forEach((x,i)=>{if(!x.success){console.log('فشل',x.error&&x.error.code);if(/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||''))bad.push(tokens[i])}});
   return bad}
 (async()=>{
   if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length)await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('تم إرسال التجربة');return}
-  const slot=SL.find(x=>mins>=x.from&&mins<x.to);if(!slot){console.log('خارج نوافذ الإرسال',today,mins);return}
-  const snap=await db.collection('push').get();let n=0;
+  const slot=SL.find(x=>mins>=x.from&&mins<x.to);
+  const snap=await db.collection('push').get();let n=0,np=0,nm=0,nw=0,na=0,no=0,nx=0;
   for(const d of snap.docs){
     try{
       const P=d.data(),raw=Array.isArray(P.t)?P.t:[],tokens=raw.slice(-10);if(!tokens.length)continue; // نبقي أحدث ١٠ رموز فقط
-      const sent=P.sent&&P.sent.d===today?P.sent:{d:today};if(sent[slot.k])continue;
-      const u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;
+      const sent=P.sent&&P.sent.d===today?P.sent:{d:today},u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;
       let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
-      if(!pending(S))continue;
-      const[t,b]=MSG[slot.k](),bad=await send(tokens,t,b,'rsk-'+slot.k);n++;
-      const upd={sent:{...sent,[slot.k]:true}};
-      if(bad.length||raw.length>tokens.length)upd.t=tokens.filter(x=>!bad.includes(x));
-      await d.ref.set(upd,{merge:true})
+      const NT=S.nt||{},qz=quiet(mins,NT),needSlot=slot&&!sent[slot.k]&&NT.h!==0&&!(qz&&slot.k!=='c');
+      let live=tokens;const upd={};
+      const go=async(t,b,tag)=>{const bad=await send(live,t,b,tag);live=live.filter(x=>!bad.includes(x))};
+      if(needSlot&&pending(S)){const[t,b]=MSG[slot.k](S);await go(t,b,'rsk-'+slot.k);n++;upd.sent={...sent,[slot.k]:true}}
+      /* تشجيع عند بلوغ أيام متتالية (بعد إتمام اليوم) */
+      if(NT.h!==0&&!qz&&live.length&&mins>=600&&S.dn&&S.dn[today]){const c=streak(S);if(MILE.includes(c)&&!(P.ms&&P.ms.d===today&&P.ms.c===c)){const U_=c<=10?AD(c)+' أيام متتالية':AD(c)+' يوماً متتالياً';await go('ما شاء الله، '+U_+' 🌟','أتممت مهامك '+U_+'. بارك الله في همّتك، واصل.','rsk-ms');upd.ms={d:today,c};nm++}}
+      /* ورد قراءة القرآن */
+      const W=S.mk&&S.mk.wd;
+      if(NT.q!==0&&W&&W.on&&!(W.dn&&W.dn[today])&&live.length&&!qz){const qh=Number.isFinite(+NT.qh)?+NT.qh:1260,ws=P.ws&&P.ws.d===today?P.ws:{d:today};
+        if(mins>=qh&&mins-qh<PW&&!ws.q){const rg=W.rg&&W.rg[today]||[W.pos||1,Math.min(604,(W.pos||1)+(W.g||5)-1)],rd=(W.lg&&W.lg[today]||[]).length,tot=rg[1]-rg[0]+1;
+          await go('ورد القرآن 📖','ورد اليوم: '+(tot>1?'من صفحة '+AD(rg[0])+' إلى '+AD(rg[1]):'صفحة '+AD(rg[0]))+(rd?'، وقرأت '+AD(rd)+' منها':'')+'. افتح المصحف وأتمّه بإذن الله.','rsk-w');upd.ws={...ws,q:true};nw++}}
+      /* عبارة اليوم + ملخص الأسبوع + تذكير الغياب */
+      if(live.length&&!qz){const xs=P.xs&&P.xs.d===today?P.xs:{d:today};let ch=false;const win=t=>mins>=t&&mins-t<PW;
+        const fx=async(k,ti,bo)=>{if(xs[k]||!live.length)return;await go(ti,bo,'rsk-x-'+k);xs[k]=true;ch=true;nx++};
+        if(NT.qd&&S.st){const t=Number.isFinite(+NT.qdh)?+NT.qdh:420;if(win(t)){const q=PH[Math.max(0,diff(S.st,today))%PH.length];await fx('q','عبارة اليوم 🌿',q[0]+(q[1]?' — '+q[1]:''))}}
+        if(NT.wk!==0&&S.st&&now.getUTCDay()===5&&win(1080)){let c=0;for(let i=0;i<7;i++)if(S.dn&&S.dn[add(today,-i)])c++;const W=S.mk&&S.mk.wd,wc=W&&W.on?Object.keys(W.dn||{}).filter(k=>k>add(today,-7)&&k<=today).length:0,sk=streak(S);
+          if(c>0)await fx('wk','ملخص أسبوعك 📊','أتممت '+AD(c)+' من ٧ أيام'+(sk>1?'، وسلسلتك '+DW(sk):'')+(W&&W.on&&wc?'، وورد القرآن '+DW(wc):'')+'. جزاك الله خيراً، وأسبوعاً مباركاً.')}
+        if(NT.ab!==0&&S.u&&win(1020)){const ds=Math.floor((NOWMS-S.u)/864e5),ab=P.ab&&P.ab.u===S.u?P.ab:{u:S.u,n:0},lv=ds>=7?7:ds>=3?3:0;
+          if(lv&&(ab.n||0)<lv){await go('اشتقنا لك 🌿','غبت '+AD(ds)+' أيام عن رسوخ. ارجع ولو بخطوة صغيرة، فالقليل الدائم خير.','rsk-ab');upd.ab={u:S.u,n:lv};nx++}}
+        if(ch)upd.xs=xs}
+      /* أذكار الصباح والمساء والنوم */
+      if(NT.a!==0&&!qz&&live.length){const as=P.as&&P.as.d===today?P.as:{d:today},pt=ptOf(S),Lm=pt?pt.L.min:mins,dnl=((S.az||{}).dn||{})[today]||[],M=S.azm||{};let ch=false;
+        const AT=[['am',pt&&pt.t.f!=null?(pt.t.f+20)%1440:360,'أذكار الصباح 🌅','ابدأ يومك بذكر الله، فهو حصنك لهذا اليوم.'],['pm',pt&&pt.t.m!=null?(pt.t.m-40+1440)%1440:1020,'أذكار المساء 🌇','اختم نهارك بالذكر قبل غروب الشمس.'],['sl',1320,'أذكار النوم 🌙','لا تنم قبل أذكار النوم، حفظك الله.']];
+        for(const[k,t,ti,bo]of AT){if(as[k]||!live.length)continue;if(Lm>=t&&Lm-t<PW&&!(M[k]&&dnl.includes(M[k]))){await go(ti,bo,'rsk-a-'+k);as[k]=true;ch=true;na++}}
+        if(ch)upd.as=as}
+      /* ملخص العبادات والمناسبات */
+      if(live.length&&!qz&&(NT.wo!==0||NT.oc!==0)){const os=P.os&&P.os.d===today?P.os:{d:today};let ch=false;
+        const win=t=>mins>=t&&mins-t<PW,fire=async(k,ti,bo)=>{if(os[k]||!live.length)return;await go(ti,bo,'rsk-o-'+k);os[k]=true;ch=true;no++},ib=S.ibr,wh=Number.isFinite(+NT.wh)?+NT.wh:1290;
+        if(NT.wo!==0&&ib&&ib.d===today&&ib.n>0&&win(wh))await fire('w','عباداتك اليوم 🤲','باقي عليك '+AD(ib.n)+' من '+AD(ib.t)+' عبادات'+(ib.l&&ib.l.length?': '+ib.l.join('، '):'')+'.');
+        if(NT.oc!==0){if(now.getUTCDay()===5&&win(510))await fire('fr','جمعة مباركة 🕌','لا تنس سورة الكهف والإكثار من الصلاة على النبي ﷺ.');
+          if(win(1140)){const o=occasion();if(o)await fire(o[0],o[1],o[2])}}
+        if(ch)upd.os=os}
+      const pd=prayerDue(S);
+      if(pd&&live.length){const ps=P.ps&&P.ps.d===pd.date?P.ps:{d:pd.date};let ch=false;
+        for(const k of pd.due){if(ps[k]||!live.length)continue;
+          const at=pd.city&&pd.city!=='موقعي الحالي'?' في '+pd.city:'';
+          await go('حان وقت '+PN[k]+' 🕌','دخل الآن وقت صلاة '+PN[k]+at+'.','rsk-p-'+k);ps[k]=true;ch=true;np++}
+        if(ch)upd.ps=ps}
+      if(live.length<tokens.length||raw.length>tokens.length)upd.t=live;
+      if(Object.keys(upd).length)await d.ref.set(upd,{merge:true})
     }catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)} // خطأ مستخدم واحد لا يوقف الباقين
   }
-  console.log('أُرسل إلى',n,'مستخدم، الفترة',slot.k)})().catch(e=>{console.error(e);process.exit(1)});
+  console.log('تذكير اليوم:',n,'مستخدم',slot?('الفترة '+slot.k):'(خارج النوافذ)','· إشعارات الصلاة:',np,'· تشجيع:',nm,'· ورد القرآن:',nw,'· أذكار:',na,'· عبادات ومناسبات:',no,'· إضافات:',nx)})().catch(e=>{console.error(e);process.exit(1)});
