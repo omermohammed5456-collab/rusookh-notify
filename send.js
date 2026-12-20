@@ -33,8 +33,8 @@ function localNow(tz){const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,ho
 function prayerDue(S){ // الصلوات التي دخل وقتها قبل أقل من PW دقيقة بتوقيت المستخدم
   const p=S&&S.ib&&S.ib.pr,N=(S&&S.nt)||{};if(N.p===0||!p||!+p.on||!isFinite(p.la)||!isFinite(p.lo)||!p.tz)return null;
   try{const L=localNow(p.tz),ad=p.ad||{},h=S.ib.h||{},r=ibPT(L.y,L.m,L.d,p.la,p.lo,ibTz(p.tz,L.y,L.m,L.d),IBMT[p.m]||IBMT.eg,p.a||1),due=[];
-    for(const k in PN){let t=r[k];if(!isFinite(t))continue;t=((t+(+ad[k]||0))%1440+1440)%1440;if(L.min>=t&&L.min-t<PW&&!(h[k]>0)&&!quiet(mins,N))due.push(k)}
-    return{date:L.y+'-'+p2(L.m)+'-'+p2(L.d),due,city:p.c}}catch(e){return null}}
+    const all={};for(const k in PN){let t=r[k];if(!isFinite(t))continue;t=((t+(+ad[k]||0))%1440+1440)%1440;all[k]=t;if(L.min>=t&&L.min-t<PW&&!(h[k]>0)&&!quiet(mins,N))due.push(k)}
+    return{date:L.y+'-'+p2(L.m)+'-'+p2(L.d),due,city:p.c,all}}catch(e){return null}}
 function pending(S){ // true لو اليوم غير مكتمل ويحتاج تذكير
   if(!S||!S.st||!TR[S.t]||today<S.st)return false;
   const z=new Set();(S.ex||[]).forEach(x=>{for(let i=0;i<=diff(x.a,x.b);i++)z.add(add(x.a,i))});
@@ -55,8 +55,17 @@ function occasion(){ // مناسبة الغد (تُرسل مساء اليوم ا
   if(dow===0)return['bd','غداً الاثنين 🌙','يُستحب صيام الاثنين والخميس.'];
   if(dow===3)return['bd','غداً الخميس 🌙','يُستحب صيام الاثنين والخميس.'];
   return null}
+/* خيارات كل نوع إشعار: القسم الذي يُفتح عند الضغط، والإلحاح (high يوصل أسرع على أندرويد حتى في وضع توفير الطاقة)، وبقاء إشعار الصلاة حتى يُغلق */
+function optFor(tag){
+  if(/^rsk-p-/.test(tag))return{go:'ib',hi:1,ri:1};
+  if(/^rsk-a-/.test(tag))return{go:'az',hi:1};
+  if(tag==='rsk-w')return{go:'mk',hi:1};
+  if(tag==='rsk-o-w')return{go:'ib'};
+  return{}}
 async function send(tokens,title,body,tag){
-  const r=await admin.messaging().sendEachForMulticast({tokens,notification:{title,body},webpush:{fcmOptions:{link:SITE+'/'},notification:{icon:SITE+'/icon-192.png',tag,dir:'rtl',lang:'ar'}}});
+  const o=optFor(tag||''),url=SITE+'/'+(o.go?'?go='+o.go:'');
+  const wn={icon:SITE+'/icon-192.png',badge:SITE+'/icon-192.png',tag,dir:'rtl',lang:'ar',vibrate:o.hi?[200,100,200]:[120]};if(o.ri)wn.requireInteraction=true;
+  const r=await admin.messaging().sendEachForMulticast({tokens,notification:{title,body},data:{url,tag:String(tag||'')},webpush:{headers:{Urgency:o.hi?'high':'normal',TTL:String(o.hi?1800:21600)},fcmOptions:{link:url},notification:wn}});
   const bad=[];r.responses.forEach((x,i)=>{if(!x.success){console.log('فشل',x.error&&x.error.code);if(/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||''))bad.push(tokens[i])}});
   return bad}
 (async()=>{
@@ -104,7 +113,7 @@ async function send(tokens,title,body,tag){
       if(pd&&live.length){const ps=P.ps&&P.ps.d===pd.date?P.ps:{d:pd.date};let ch=false;
         for(const k of pd.due){if(ps[k]||!live.length)continue;
           const at=pd.city&&pd.city!=='موقعي الحالي'?' في '+pd.city:'';
-          await go('حان وقت '+PN[k]+' 🕌','دخل الآن وقت صلاة '+PN[k]+at+'.','rsk-p-'+k);ps[k]=true;ch=true;np++}
+          const ord=['f','z','a','m','i'],nk=ord.find(x=>pd.all&&pd.all[x]>pd.all[k]),f12=t=>{const h=Math.floor(t/60),m=t%60;return AD((h%12||12)+':'+p2(m))+(h<12?' ص':' م')},nx=nk?' الصلاة القادمة: '+PN[nk]+' '+f12(pd.all[nk])+'.':'';await go('حان وقت '+PN[k]+' 🕌','دخل الآن وقت صلاة '+PN[k]+at+'.'+nx,'rsk-p-'+k);ps[k]=true;ch=true;np++}
         if(ch)upd.ps=ps}
       if(live.length<tokens.length||raw.length>tokens.length)upd.t=live;
       if(Object.keys(upd).length)await d.ref.set(upd,{merge:true})
