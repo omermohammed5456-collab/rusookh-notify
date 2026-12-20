@@ -5,10 +5,10 @@ const SITE=(process.env.SITE_URL||'').replace(/\/$/,'')||'https://example.com';
 const TEST=process.argv.includes('--test');
 const TR={h:1208,1:604,2:302,3:202,4:151};
 const p2=x=>String(x).padStart(2,'0');
-const NOWMS=process.env.NOW?Date.parse(process.env.NOW):Date.now();
-const now=new Date(NOWMS+2*3600e3); // توقيت السودان UTC+2
+let NOWMS,now,today,mins;
 const iso=t=>t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate());
-const today=iso(now),mins=now.getUTCHours()*60+now.getUTCMinutes();
+function setClock(ms){NOWMS=ms;now=new Date(ms+2*3600e3);today=iso(now);mins=now.getUTCHours()*60+now.getUTCMinutes()} // توقيت السودان UTC+2
+const REAL_NOW=process.env.NOW?Date.parse(process.env.NOW):Date.now();setClock(REAL_NOW);
 const add=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(Date.UTC(y,m-1,d+n)))};
 const diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const SL=[{k:'a',from:737,to:960},{k:'b',from:1217,to:1320},{k:'c',from:1397,to:1435}]; // تبدأ ١٢:١٧ و٨:١٧ و١١:١٧
@@ -68,18 +68,16 @@ async function send(tokens,title,body,tag){
   const r=await admin.messaging().sendEachForMulticast({tokens,notification:{title,body},data:{url,tag:String(tag||'')},webpush:{headers:{Urgency:o.hi?'high':'normal',TTL:String(o.hi?1800:21600)},fcmOptions:{link:url},notification:wn}});
   const bad=[];r.responses.forEach((x,i)=>{if(!x.success){console.log('فشل',x.error&&x.error.code);if(/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||''))bad.push(tokens[i])}});
   return bad}
-(async()=>{
-  if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length)await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('تم إرسال التجربة');return}
-  const slot=SL.find(x=>mins>=x.from&&mins<x.to);
-  const snap=await db.collection('push').get();let n=0,np=0,nm=0,nw=0,na=0,no=0,nx=0;
-  for(const d of snap.docs){
-    try{
-      const P=d.data(),raw=Array.isArray(P.t)?P.t:[],tokens=raw.slice(-10);if(!tokens.length)continue; // نبقي أحدث ١٠ رموز فقط
-      const sent=P.sent&&P.sent.d===today?P.sent:{d:today},u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;
-      let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
-      const NT=S.nt||{},qz=quiet(mins,NT),needSlot=slot&&!sent[slot.k]&&NT.h!==0&&!(qz&&slot.k!=='c');
+
+let n=0,np=0,nm=0,nw=0,na=0,no=0,nx=0;
+/* المنطق الكامل لمستخدم واحد في اللحظة الحالية (setClock). io.send و io.save يُستبدلان عند التخطيط بنسخ لا ترسل ولا تكتب */
+async function runUser(P,S,io){
+  const raw=Array.isArray(P.t)?P.t:[],tokens=raw.slice(-10);if(!tokens.length)return 0;
+  const slot=SL.find(x=>mins>=x.from&&mins<x.to);let fired=0;
+  const sent=P.sent&&P.sent.d===today?P.sent:{d:today};
+  const NT=S.nt||{},qz=quiet(mins,NT),needSlot=slot&&!sent[slot.k]&&NT.h!==0&&!(qz&&slot.k!=='c');
       let live=tokens;const upd={};
-      const go=async(t,b,tag)=>{const bad=await send(live,t,b,tag);live=live.filter(x=>!bad.includes(x))};
+      const go=async(t,b,tag)=>{fired++;const bad=await io.send(live,t,b,tag);live=live.filter(x=>!bad.includes(x))};
       if(needSlot&&pending(S)){const[t,b]=MSG[slot.k](S);await go(t,b,'rsk-'+slot.k);n++;upd.sent={...sent,[slot.k]:true}}
       /* تشجيع عند بلوغ أيام متتالية (بعد إتمام اليوم) */
       if(NT.h!==0&&!qz&&live.length&&mins>=600&&S.dn&&S.dn[today]){const c=streak(S);if(MILE.includes(c)&&!(P.ms&&P.ms.d===today&&P.ms.c===c)){const U_=c<=10?AD(c)+' أيام متتالية':AD(c)+' يوماً متتالياً';await go('ما شاء الله، '+U_+' 🌟','أتممت مهامك '+U_+'. بارك الله في همّتك، واصل.','rsk-ms');upd.ms={d:today,c};nm++}}
@@ -113,10 +111,46 @@ async function send(tokens,title,body,tag){
       if(pd&&live.length){const ps=P.ps&&P.ps.d===pd.date?P.ps:{d:pd.date};let ch=false;
         for(const k of pd.due){if(ps[k]||!live.length)continue;
           const at=pd.city&&pd.city!=='موقعي الحالي'?' في '+pd.city:'';
-          const ord=['f','z','a','m','i'],nk=ord.find(x=>pd.all&&pd.all[x]>pd.all[k]),f12=t=>{const h=Math.floor(t/60),m=t%60;return AD((h%12||12)+':'+p2(m))+(h<12?' ص':' م')},nx=nk?' الصلاة القادمة: '+PN[nk]+' '+f12(pd.all[nk])+'.':'';await go('حان وقت '+PN[k]+' 🕌','دخل الآن وقت صلاة '+PN[k]+at+'.'+nx,'rsk-p-'+k);ps[k]=true;ch=true;np++}
+          const ord=['f','z','a','m','i'],nk=ord.find(x=>pd.all&&pd.all[x]>pd.all[k]),f12=t=>{const h=Math.floor(t/60),m=t%60;return AD((h%12||12)+':'+p2(m))+(h<12?' ص':' م')},nxt=nk?' الصلاة القادمة: '+PN[nk]+' '+f12(pd.all[nk])+'.':'';await go('حان وقت '+PN[k]+' 🕌','دخل الآن وقت صلاة '+PN[k]+at+'.'+nxt,'rsk-p-'+k);ps[k]=true;ch=true;np++}
         if(ch)upd.ps=ps}
       if(live.length<tokens.length||raw.length>tokens.length)upd.t=live;
-      if(Object.keys(upd).length)await d.ref.set(upd,{merge:true})
-    }catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)} // خطأ مستخدم واحد لا يوقف الباقين
-  }
-  console.log('تذكير اليوم:',n,'مستخدم',slot?('الفترة '+slot.k):'(خارج النوافذ)','· إشعارات الصلاة:',np,'· تشجيع:',nm,'· ورد القرآن:',nw,'· أذكار:',na,'· عبادات ومناسبات:',no,'· إضافات:',nx)})().catch(e=>{console.error(e);process.exit(1)});
+      if(Object.keys(upd).length)await io.save(upd)
+  return fired}
+
+/* ===== الجدولة: لكل مستخدم قائمة دلائل (كل ٥ دقائق) يُرسل له فيها شيء، فلا نقرأ إلا من عنده إشعار ===== */
+const BK=300000;
+async function planFor(S){ // يحاكي المنطق نفسه من بداية اليوم (UTC) إلى نهاية الغد
+  const saved=NOWMS,d0=Math.floor(saved/864e5)*864e5,b0=Math.floor(d0/BK),b1=Math.floor((d0+2*864e5)/BK)-1,P={t:['sim']},out=[],io={send:async()=>[],save:async u=>{Object.assign(P,u)}};
+  const cn=[n,np,nm,nw,na,no,nx];
+  try{for(let b=b0;b<=b1;b++){setClock((b+1)*BK);if(await runUser(P,S,io)>0)out.push(b)}}finally{setClock(saved);[n,np,nm,nw,na,no,nx]=cn}
+  return out}
+const same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
+async function rebuild(id,sJson,curNb){let S;try{S=JSON.parse(sJson)}catch(e){return false}
+  const nb=await planFor(S);if(!same(nb,curNb)){await db.collection('push').doc(id).set({nb},{merge:true});return true}return false}
+async function main(){
+  const metaRef=db.collection('meta').doc('cron'),mg=await metaRef.get(),M=mg.exists?mg.data():null;
+  const utcDay=new Date(REAL_NOW).toISOString().slice(0,10),utcH=new Date(REAL_NOW).getUTCHours();
+  const toB=Math.floor(REAL_NOW/BK)-1,fromB=M&&Number.isFinite(M.lastB)?Math.max(M.lastB+1,toB-5):toB+1;
+  const full=!M||(M.fullDay!==utcDay&&utcH>=21),since=M&&Number.isFinite(M.lastMs)?M.lastMs-60000:0;
+  let nReb=0,nWr=0,nFire=0,seen=new Set();
+  /* ١) تحديث الجداول: الكل مرة في اليوم (أو أول تشغيل)، وإلا من تغيّرت بياناتهم أو سجّلوا رمزاً جديداً منذ آخر تشغيل */
+  try{
+    if(full){const ps=await db.collection('push').get();for(const d of ps.docs){try{const P=d.data();if(!(Array.isArray(P.t)&&P.t.length))continue;const u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;nReb++;if(await rebuild(d.id,u.data().s,P.nb))nWr++}catch(e){console.error('جدولة',d.id,e&&e.message)}}}
+    else{const ch=new Map();
+      const a=await db.collection('users').where('u','>',since).get();a.docs.forEach(d=>ch.set(d.id,d.data().s));
+      const b=await db.collection('push').where('u','>',since).get();
+      for(const d of b.docs){if(!ch.has(d.id)){const u=await db.collection('users').doc(d.id).get();if(u.exists)ch.set(d.id,u.data().s)}}
+      for(const[id,sj]of ch){try{const pd=await db.collection('push').doc(id).get();if(!pd.exists)continue;const P=pd.data();if(!(Array.isArray(P.t)&&P.t.length))continue;nReb++;if(await rebuild(id,sj,P.nb))nWr++}catch(e){console.error('جدولة',id,e&&e.message)}}}
+  }catch(e){console.error('فشل تحديث الجداول',e&&e.message)}
+  /* ٢) الإرسال: من عنده إشعار في الدلاء المنقضية منذ آخر تشغيل */
+  for(let b=fromB;b<=toB;b++){
+    const q=await db.collection('push').where('nb','array-contains',b).get();
+    for(const d of q.docs){if(seen.has(d.id))continue;seen.add(d.id);
+      try{const P=d.data(),u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
+        const f=await runUser(P,S,{send,save:async upd=>{await d.ref.set(upd,{merge:true})}});if(f>0)nFire++}
+      catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)}}}
+  await metaRef.set({lastB:toB,lastMs:REAL_NOW,fullDay:full?utcDay:(M&&M.fullDay)||utcDay},{merge:true});
+  console.log('دلاء:',fromB,'→',toB,'· جداول حُدّثت:',nReb,'(كُتب',nWr+')','· مستخدمون أُرسل لهم:',nFire,'· الصلاة:',np,'· تذكير:',n,'· تشجيع:',nm,'· ورد:',nw,'· أذكار:',na,'· عبادات ومناسبات:',no,'· إضافات:',nx,full?'· (تحديث كامل)':'')}
+(async()=>{
+  if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length)await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('تم إرسال التجربة');return}
+  await main()})().catch(e=>{console.error(e);process.exit(1)})
