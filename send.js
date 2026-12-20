@@ -62,11 +62,12 @@ function optFor(tag){
   if(tag==='rsk-w')return{go:'mk',hi:1};
   if(tag==='rsk-o-w')return{go:'ib'};
   return{}}
+let LASTOK=0;
 async function send(tokens,title,body,tag){
   const o=optFor(tag||''),url=SITE+'/'+(o.go?'?go='+o.go:'');
   const wn={icon:SITE+'/icon-192.png',badge:SITE+'/icon-192.png',tag,dir:'rtl',lang:'ar',vibrate:o.hi?[200,100,200]:[120]};if(o.ri)wn.requireInteraction=true;
   const r=await admin.messaging().sendEachForMulticast({tokens,notification:{title,body},data:{url,tag:String(tag||'')},webpush:{headers:{Urgency:o.hi?'high':'normal',TTL:String(o.hi?1800:21600)},fcmOptions:{link:url},notification:wn}});
-  const bad=[];r.responses.forEach((x,i)=>{if(!x.success){console.log('فشل',x.error&&x.error.code);if(/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||''))bad.push(tokens[i])}});
+  const bad=[];LASTOK=r.successCount;r.responses.forEach((x,i)=>{if(!x.success){console.log('فشل',x.error&&x.error.code,TEST?(x.error&&x.error.message||''):'');if(/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||''))bad.push(tokens[i])}});
   return bad}
 
 let n=0,np=0,nm=0,nw=0,na=0,no=0,nx=0;
@@ -152,5 +153,5 @@ async function main(){
   await metaRef.set({lastB:toB,lastMs:REAL_NOW,fullDay:full?utcDay:(M&&M.fullDay)||utcDay},{merge:true});
   console.log('دلاء:',fromB,'→',toB,'· جداول حُدّثت:',nReb,'(كُتب',nWr+')','· مستخدمون أُرسل لهم:',nFire,'· الصلاة:',np,'· تذكير:',n,'· تشجيع:',nm,'· ورد:',nw,'· أذكار:',na,'· عبادات ومناسبات:',no,'· إضافات:',nx,full?'· (تحديث كامل)':'')}
 (async()=>{
-  if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length)await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('تم إرسال التجربة');return}
+  if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length){await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test');console.log('مستخدم ...'+d.id.slice(-4),'· رموز:',t.length,'· نجح:',LASTOK)}else console.log('مستخدم ...'+d.id.slice(-4),'· بلا رموز')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('مستخدمون في push:',s.size);console.log('تم إرسال التجربة');return}
   await main()})().catch(e=>{console.error(e);process.exit(1)})
