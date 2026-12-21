@@ -3,6 +3,7 @@ admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.FIR
 const db=admin.firestore(),FV=admin.firestore.FieldValue;
 const SITE=(process.env.SITE_URL||'').replace(/\/$/,'')||'https://example.com';
 const TEST=process.argv.includes('--test');
+setTimeout(()=>{console.error('انتهت مهلة التشغيل (٨ دقائق)');process.exit(1)},8*60e3).unref();
 const TR={h:1208,1:604,2:302,3:202,4:151};
 const p2=x=>String(x).padStart(2,'0');
 let NOWMS,now,today,mins;
@@ -10,7 +11,7 @@ const iso=t=>t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate())
 function setClock(ms){NOWMS=ms;now=new Date(ms+2*3600e3);today=iso(now);mins=now.getUTCHours()*60+now.getUTCMinutes()} // توقيت السودان UTC+2
 const REAL_NOW=process.env.NOW?Date.parse(process.env.NOW):Date.now();setClock(REAL_NOW);
 const add=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(Date.UTC(y,m-1,d+n)))};
-const diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const diff=(a,b)=>{const v=Math.round((Date.parse(b)-Date.parse(a))/864e5);return Number.isFinite(v)?Math.max(-4000,Math.min(4000,v)):NaN};
 const SL=[{k:'a',from:737,to:960},{k:'b',from:1217,to:1320},{k:'c',from:1397,to:1435}]; // تبدأ ١٢:١٧ و٨:١٧ و١١:١٧
 const NOON=['نصف يومك مضى وورد اليوم في انتظارك. خطوة صغيرة الآن تشد همتك، بسم الله.','اجعل لحفظك نصيباً من يومك. ابدأ الآن ولو بالقليل، فالقليل الدائم خير.','همّتك أكبر من التأجيل. افتح رسوخ وأتمم مهام اليوم بإذن الله.'];
 const AD=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -37,7 +38,7 @@ function prayerDue(S){ // الصلوات التي دخل وقتها قبل أق�
     return{date:L.y+'-'+p2(L.m)+'-'+p2(L.d),due,city:p.c,all}}catch(e){return null}}
 function pending(S){ // true لو اليوم غير مكتمل ويحتاج تذكير
   if(!S||!S.st||!TR[S.t]||today<S.st)return false;
-  const z=new Set();(S.ex||[]).forEach(x=>{for(let i=0;i<=diff(x.a,x.b);i++)z.add(add(x.a,i))});
+  const z=new Set();(Array.isArray(S.ex)?S.ex.slice(0,200):[]).forEach(x=>{for(let i=0;i<=diff(x.a,x.b);i++)z.add(add(x.a,i))});
   if(z.has(today))return false;
   let c=0;for(let i=0;i<diff(S.st,today);i++){const k=add(S.st,i);if(!z.has(k)&&S.dn&&S.dn[k])c++}
   if((S.off||0)+c+1>TR[S.t]+12)return false;
@@ -128,14 +129,24 @@ async function planFor(S){ // يحاكي المنطق نفسه من بداية �
   try{for(let b=b0;b<=b1;b++){setClock((b+1)*BK);if(await runUser(P,S,io)>0)out.push(b)}}finally{SIM={n,np,nm,nw,na,no,nx};setClock(saved);[n,np,nm,nw,na,no,nx]=cn}
   return out}
 const same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
-async function rebuild(id,sJson,curNb){let S;try{S=JSON.parse(sJson)}catch(e){return false}
-  const nb=await planFor(S);if(DIAG)console.log('تشخيص ...'+id.slice(-4),'· دلاء:',nb.length,'· محاكاة:',JSON.stringify(SIM),'· بيانات:',JSON.stringify(whyPr(S)));if(!same(nb,curNb)){await db.collection('push').doc(id).set({nb},{merge:true});return true}return false}
+async function rebuild(id,sJson,curNb){let S;if(typeof sJson!=='string'||sJson.length>400000){console.log('تخطي بيانات كبيرة ...'+String(id).slice(-4));return false}try{S=JSON.parse(sJson)}catch(e){return false}
+  const t0=Date.now(),nb=await planFor(S);if(Date.now()-t0>3000){console.log('تخطي جدولة بطيئة ...'+String(id).slice(-4),Date.now()-t0,'ms');return false}if(DIAG)console.log('تشخيص ...'+id.slice(-4),'· دلاء:',nb.length,'· محاكاة:',JSON.stringify(SIM),'· بيانات:',JSON.stringify(whyPr(S)));if(!same(nb,curNb)){await db.collection('push').doc(id).set({nb},{merge:true});return true}return false}
 async function main(){
   const metaRef=db.collection('meta').doc('cron'),mg=await metaRef.get(),M=mg.exists?mg.data():null;
   const utcDay=new Date(REAL_NOW).toISOString().slice(0,10),utcH=new Date(REAL_NOW).getUTCHours();
   const toB=Math.floor(REAL_NOW/BK)-1,fromB=M&&Number.isFinite(M.lastB)?Math.max(M.lastB+1,toB-5):toB+1;
-  DIAG=!(M&&M.diag3);const full=DIAG||!M||(M.fullDay!==utcDay&&utcH>=21),since=M&&Number.isFinite(M.lastMs)?M.lastMs-60000:0;
+  DIAG=!(M&&M.diag3);const full=DIAG||!M||!Number.isFinite(M.fullAt)||REAL_NOW-M.fullAt>=6*36e5,since=M&&Number.isFinite(M.lastMs)?M.lastMs-60000:0;
   let nReb=0,nWr=0,nFire=0,seen=new Set();
+  /* ٢) الإرسال: من عنده إشعار في الدلاء المنقضية منذ آخر تشغيل */
+  for(let b=fromB;b<=toB;b++){
+    const q=await db.collection('push').where('nb','array-contains',b).get();
+    for(const d of q.docs){if(seen.has(d.id))continue;seen.add(d.id);
+      try{const P=d.data(),u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;let S;try{const sj=u.data().s;if(typeof sj!=='string'||sj.length>400000)continue;S=JSON.parse(sj)}catch(e){continue}
+        const f=await runUser(P,S,{send,save:async upd=>{await d.ref.set(upd,{merge:true})}});if(f>0)nFire++;
+        else{const pd=prayerDue(S),pt=ptOf(S),mk=o=>o&&typeof o==='object'?Object.keys(o).filter(k=>o[k]===true).join(''):'';
+          console.log('مجدول ولم يُرسل ...'+d.id.slice(-4),'· دلو',new Date((b+1)*BK).toISOString().slice(11,16)+'Z','· الآن',new Date(NOWMS).toISOString().slice(11,19)+'Z','· due:',pd?pd.due.join(''):'null','· منذ دخول الوقت (د):',pt?Object.keys(pt.t).map(k=>k+Math.round(pt.L.min-pt.t[k])).join(','):'null','· ps:',P.ps?P.ps.d+':'+mk(P.ps):'-','· رموز:',(P.t||[]).length)}}
+      catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)}}}
+  /* تحديث الجداول بعد الإرسال حتى لا يتأخر إشعار بسبب إعادة البناء */
   /* ١) تحديث الجداول: الكل مرة في اليوم (أو أول تشغيل)، وإلا من تغيّرت بياناتهم أو سجّلوا رمزاً جديداً منذ آخر تشغيل */
   try{
     if(full){const ps=await db.collection('push').get();for(const d of ps.docs){try{const P=d.data();if(!(Array.isArray(P.t)&&P.t.length))continue;const u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;nReb++;if(await rebuild(d.id,u.data().s,P.nb))nWr++}catch(e){console.error('جدولة',d.id,e&&e.message)}}}
@@ -145,16 +156,7 @@ async function main(){
       for(const d of b.docs){if(!ch.has(d.id)){const u=await db.collection('users').doc(d.id).get();if(u.exists)ch.set(d.id,u.data().s)}}
       for(const[id,sj]of ch){try{const pd=await db.collection('push').doc(id).get();if(!pd.exists)continue;const P=pd.data();if(!(Array.isArray(P.t)&&P.t.length))continue;nReb++;if(await rebuild(id,sj,P.nb))nWr++}catch(e){console.error('جدولة',id,e&&e.message)}}}
   }catch(e){console.error('فشل تحديث الجداول',e&&e.message)}
-  /* ٢) الإرسال: من عنده إشعار في الدلاء المنقضية منذ آخر تشغيل */
-  for(let b=fromB;b<=toB;b++){
-    const q=await db.collection('push').where('nb','array-contains',b).get();
-    for(const d of q.docs){if(seen.has(d.id))continue;seen.add(d.id);
-      try{const P=d.data(),u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
-        const f=await runUser(P,S,{send,save:async upd=>{await d.ref.set(upd,{merge:true})}});if(f>0)nFire++;
-        else{const pd=prayerDue(S),pt=ptOf(S),mk=o=>o&&typeof o==='object'?Object.keys(o).filter(k=>o[k]===true).join(''):'';
-          console.log('مجدول ولم يُرسل ...'+d.id.slice(-4),'· دلو',new Date((b+1)*BK).toISOString().slice(11,16)+'Z','· الآن',new Date(NOWMS).toISOString().slice(11,19)+'Z','· due:',pd?pd.due.join(''):'null','· منذ دخول الوقت (د):',pt?Object.keys(pt.t).map(k=>k+Math.round(pt.L.min-pt.t[k])).join(','):'null','· ps:',P.ps?P.ps.d+':'+mk(P.ps):'-','· رموز:',(P.t||[]).length)}}
-      catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)}}}
-  await metaRef.set({lastB:toB,lastMs:REAL_NOW,fullDay:full?utcDay:(M&&M.fullDay)||utcDay,diag3:true},{merge:true});
+  await metaRef.set({lastB:toB,lastMs:REAL_NOW,fullDay:utcDay,fullAt:full?REAL_NOW:(M&&M.fullAt)||REAL_NOW,diag3:true},{merge:true});
   console.log('دلاء:',fromB,'→',toB,'· جداول حُدّثت:',nReb,'(كُتب',nWr+')','· مستخدمون أُرسل لهم:',nFire,'· الصلاة:',np,'· تذكير:',n,'· تشجيع:',nm,'· ورد:',nw,'· أذكار:',na,'· عبادات ومناسبات:',no,'· إضافات:',nx,full?'· (تحديث كامل)':'')}
 (async()=>{
   if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length){await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test');console.log('مستخدم ...'+d.id.slice(-4),'· رموز:',t.length,'· نجح:',LASTOK)}else console.log('مستخدم ...'+d.id.slice(-4),'· بلا رموز')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('مستخدمون في push:',s.size);console.log('تم إرسال التجربة');return}
