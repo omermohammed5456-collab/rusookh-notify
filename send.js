@@ -120,19 +120,21 @@ async function runUser(P,S,io){
 
 /* ===== الجدولة: لكل مستخدم قائمة دلائل (كل ٥ دقائق) يُرسل له فيها شيء، فلا نقرأ إلا من عنده إشعار ===== */
 const BK=300000;
+let SIM={},DIAG=false;
+function whyPr(S){const p=S&&S.ib&&S.ib.pr,N=(S&&S.nt)||{},h=(S&&S.ib&&S.ib.h)||{};return {hasIb:!!(S&&S.ib),hasPr:!!p,on:p?p.on:null,la:p?typeof p.la+':'+isFinite(p.la):null,lo:p?typeof p.lo+':'+isFinite(p.lo):null,tz:p?typeof p.tz:null,m:p?p.m:null,ntp:N.p,nta:N.a,hid:Object.keys(h).filter(k=>h[k]>0).join(''),pt:!!ptOf(S),pd:!!prayerDue(S)}}
 async function planFor(S){ // يحاكي المنطق نفسه من بداية اليوم (UTC) إلى نهاية الغد
   const saved=NOWMS,d0=Math.floor(saved/864e5)*864e5,b0=Math.floor(d0/BK),b1=Math.floor((d0+2*864e5)/BK)-1,P={t:['sim']},out=[],io={send:async()=>[],save:async u=>{Object.assign(P,u)}};
   const cn=[n,np,nm,nw,na,no,nx];
-  try{for(let b=b0;b<=b1;b++){setClock((b+1)*BK);if(await runUser(P,S,io)>0)out.push(b)}}finally{setClock(saved);[n,np,nm,nw,na,no,nx]=cn}
+  try{for(let b=b0;b<=b1;b++){setClock((b+1)*BK);if(await runUser(P,S,io)>0)out.push(b)}}finally{SIM={n,np,nm,nw,na,no,nx};setClock(saved);[n,np,nm,nw,na,no,nx]=cn}
   return out}
 const same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>x===b[i]);
 async function rebuild(id,sJson,curNb){let S;try{S=JSON.parse(sJson)}catch(e){return false}
-  const nb=await planFor(S);if(!same(nb,curNb)){await db.collection('push').doc(id).set({nb},{merge:true});return true}return false}
+  const nb=await planFor(S);if(DIAG)console.log('تشخيص ...'+id.slice(-4),'· دلاء:',nb.length,'· محاكاة:',JSON.stringify(SIM),'· بيانات:',JSON.stringify(whyPr(S)));if(!same(nb,curNb)){await db.collection('push').doc(id).set({nb},{merge:true});return true}return false}
 async function main(){
   const metaRef=db.collection('meta').doc('cron'),mg=await metaRef.get(),M=mg.exists?mg.data():null;
   const utcDay=new Date(REAL_NOW).toISOString().slice(0,10),utcH=new Date(REAL_NOW).getUTCHours();
   const toB=Math.floor(REAL_NOW/BK)-1,fromB=M&&Number.isFinite(M.lastB)?Math.max(M.lastB+1,toB-5):toB+1;
-  const full=!M||(M.fullDay!==utcDay&&utcH>=21),since=M&&Number.isFinite(M.lastMs)?M.lastMs-60000:0;
+  DIAG=!(M&&M.diag3);const full=DIAG||!M||(M.fullDay!==utcDay&&utcH>=21),since=M&&Number.isFinite(M.lastMs)?M.lastMs-60000:0;
   let nReb=0,nWr=0,nFire=0,seen=new Set();
   /* ١) تحديث الجداول: الكل مرة في اليوم (أو أول تشغيل)، وإلا من تغيّرت بياناتهم أو سجّلوا رمزاً جديداً منذ آخر تشغيل */
   try{
@@ -150,7 +152,7 @@ async function main(){
       try{const P=d.data(),u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
         const f=await runUser(P,S,{send,save:async upd=>{await d.ref.set(upd,{merge:true})}});if(f>0)nFire++}
       catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)}}}
-  await metaRef.set({lastB:toB,lastMs:REAL_NOW,fullDay:full?utcDay:(M&&M.fullDay)||utcDay},{merge:true});
+  await metaRef.set({lastB:toB,lastMs:REAL_NOW,fullDay:full?utcDay:(M&&M.fullDay)||utcDay,diag3:true},{merge:true});
   console.log('دلاء:',fromB,'→',toB,'· جداول حُدّثت:',nReb,'(كُتب',nWr+')','· مستخدمون أُرسل لهم:',nFire,'· الصلاة:',np,'· تذكير:',n,'· تشجيع:',nm,'· ورد:',nw,'· أذكار:',na,'· عبادات ومناسبات:',no,'· إضافات:',nx,full?'· (تحديث كامل)':'')}
 (async()=>{
   if(TEST){const s=await db.collection('push').get();for(const d of s.docs){try{const t=(Array.isArray(d.data().t)?d.data().t:[]).slice(-10);if(t.length){await send(t,'رسوخ 🌿','هذا إشعار تجريبي. الإشعارات تعمل بنجاح.','rsk-test');console.log('مستخدم ...'+d.id.slice(-4),'· رموز:',t.length,'· نجح:',LASTOK)}else console.log('مستخدم ...'+d.id.slice(-4),'· بلا رموز')}catch(e){console.error('تخطي',d.id,e&&e.code||e&&e.message)}}console.log('مستخدمون في push:',s.size);console.log('تم إرسال التجربة');return}
