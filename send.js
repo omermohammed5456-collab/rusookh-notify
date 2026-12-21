@@ -66,9 +66,11 @@ function optFor(tag){
 let LASTOK=0;
 async function send(tokens,title,body,tag){
   const o=optFor(tag||''),url=SITE+'/'+(o.go?'?go='+o.go:'');
-  const wn={icon:SITE+'/icon-192.png',badge:SITE+'/icon-192.png',tag,dir:'rtl',lang:'ar',vibrate:o.hi?[200,100,200]:[120]};if(o.ri)wn.requireInteraction=true;
+  const wn={icon:SITE+'/icon-192.png',badge:SITE+'/icon-192.png',tag,dir:'rtl',lang:'ar',vibrate:o.hi?[200,100,200]:[120]};if(o.ri)wn.requireInteraction=true;if(tag)wn.renotify=true; /* الوسم ثابت يومياً، فبلا renotify يحلّ إشعار اليوم محل أمس بصمت */
   const r=await admin.messaging().sendEachForMulticast({tokens,notification:{title,body},data:{url,tag:String(tag||'')},webpush:{headers:{Urgency:o.hi?'high':'normal',TTL:String(o.hi?1800:21600)},fcmOptions:{link:url},notification:wn}});
-  const bad=[];LASTOK=r.successCount;r.responses.forEach((x,i)=>{if(!x.success){console.log('فشل',x.error&&x.error.code,TEST?(x.error&&x.error.message||''):'');if(/not-registered|invalid-registration|invalid-argument/.test(x.error&&x.error.code||''))bad.push(tokens[i])}});
+  const bad=[];LASTOK=r.successCount;r.responses.forEach((x,i)=>{if(!x.success){const c=x.error&&x.error.code||'',mg=String(x.error&&x.error.message||'').slice(0,140);console.log('فشل',c,mg);
+    /* نحذف الرمز فقط إن كان الرمز نفسه تالفاً، لا إن رُفضت الحمولة (وإلا ضاعت رموز الجميع) */
+    if(/not-registered|invalid-registration/.test(c)||(/invalid-argument/.test(c)&&/registration token/i.test(mg)))bad.push(tokens[i])}});
   return bad}
 
 let n=0,np=0,nm=0,nw=0,na=0,no=0,nx=0;
