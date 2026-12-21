@@ -150,7 +150,9 @@ async function main(){
     const q=await db.collection('push').where('nb','array-contains',b).get();
     for(const d of q.docs){if(seen.has(d.id))continue;seen.add(d.id);
       try{const P=d.data(),u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;let S;try{S=JSON.parse(u.data().s)}catch(e){continue}
-        const f=await runUser(P,S,{send,save:async upd=>{await d.ref.set(upd,{merge:true})}});if(f>0)nFire++}
+        const f=await runUser(P,S,{send,save:async upd=>{await d.ref.set(upd,{merge:true})}});if(f>0)nFire++;
+        else{const pd=prayerDue(S),pt=ptOf(S),mk=o=>o&&typeof o==='object'?Object.keys(o).filter(k=>o[k]===true).join(''):'';
+          console.log('مجدول ولم يُرسل ...'+d.id.slice(-4),'· دلو',new Date((b+1)*BK).toISOString().slice(11,16)+'Z','· الآن',new Date(NOWMS).toISOString().slice(11,19)+'Z','· due:',pd?pd.due.join(''):'null','· منذ دخول الوقت (د):',pt?Object.keys(pt.t).map(k=>k+Math.round(pt.L.min-pt.t[k])).join(','):'null','· ps:',P.ps?P.ps.d+':'+mk(P.ps):'-','· رموز:',(P.t||[]).length)}}
       catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)}}}
   await metaRef.set({lastB:toB,lastMs:REAL_NOW,fullDay:full?utcDay:(M&&M.fullDay)||utcDay,diag3:true},{merge:true});
   console.log('دلاء:',fromB,'→',toB,'· جداول حُدّثت:',nReb,'(كُتب',nWr+')','· مستخدمون أُرسل لهم:',nFire,'· الصلاة:',np,'· تذكير:',n,'· تشجيع:',nm,'· ورد:',nw,'· أذكار:',na,'· عبادات ومناسبات:',no,'· إضافات:',nx,full?'· (تحديث كامل)':'')}
