@@ -9,6 +9,7 @@ const p2=x=>String(x).padStart(2,'0');
 let NOWMS,now,today,mins;
 const iso=t=>t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate());
 function setClock(ms){NOWMS=ms;now=new Date(ms+2*3600e3);today=iso(now);mins=now.getUTCHours()*60+now.getUTCMinutes()} // توقيت السودان UTC+2
+const mm=(o,d)=>{const r={d};if(o&&o.d===d)for(const k in o)if(k!=='d'&&typeof o[k]==='number')r[k]=o[k];return r}; // لا نثق إلا بعلامات رقمية (وقت الإرسال)، فلا تؤثر بقايا الأمس
 const REAL_NOW=process.env.NOW?Date.parse(process.env.NOW):Date.now();setClock(REAL_NOW);
 const add=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(Date.UTC(y,m-1,d+n)))};
 const diff=(a,b)=>{const v=Math.round((Date.parse(b)-Date.parse(a))/864e5);return Number.isFinite(v)?Math.max(-4000,Math.min(4000,v)):NaN};
@@ -78,21 +79,21 @@ let n=0,np=0,nm=0,nw=0,na=0,no=0,nx=0;
 async function runUser(P,S,io){
   const raw=Array.isArray(P.t)?P.t:[],tokens=raw.slice(-10);if(!tokens.length)return 0;
   const slot=SL.find(x=>mins>=x.from&&mins<x.to);let fired=0;
-  const sent=P.sent&&P.sent.d===today?P.sent:{d:today};
+  const sent=mm(P.sent,today);
   const NT=S.nt||{},qz=quiet(mins,NT),needSlot=slot&&!sent[slot.k]&&NT.h!==0&&!(qz&&slot.k!=='c');
       let live=tokens;const upd={};
       const go=async(t,b,tag)=>{fired++;const bad=await io.send(live,t,b,tag);live=live.filter(x=>!bad.includes(x))};
-      if(needSlot&&pending(S)){const[t,b]=MSG[slot.k](S);await go(t,b,'rsk-'+slot.k);n++;upd.sent={...sent,[slot.k]:true}}
+      if(needSlot&&pending(S)){const[t,b]=MSG[slot.k](S);await go(t,b,'rsk-'+slot.k);n++;upd.sent={...sent,[slot.k]:NOWMS}}
       /* تشجيع عند بلوغ أيام متتالية (بعد إتمام اليوم) */
       if(NT.h!==0&&!qz&&live.length&&mins>=600&&S.dn&&S.dn[today]){const c=streak(S);if(MILE.includes(c)&&!(P.ms&&P.ms.d===today&&P.ms.c===c)){const U_=c<=10?AD(c)+' أيام متتالية':AD(c)+' يوماً متتالياً';await go('ما شاء الله، '+U_+' 🌟','أتممت مهامك '+U_+'. بارك الله في همّتك، واصل.','rsk-ms');upd.ms={d:today,c};nm++}}
       /* ورد قراءة القرآن */
       const W=S.mk&&S.mk.wd;
-      if(NT.q!==0&&W&&W.on&&!(W.dn&&W.dn[today])&&live.length&&!qz){const qh=Number.isFinite(+NT.qh)?+NT.qh:1260,ws=P.ws&&P.ws.d===today?P.ws:{d:today};
+      if(NT.q!==0&&W&&W.on&&!(W.dn&&W.dn[today])&&live.length&&!qz){const qh=Number.isFinite(+NT.qh)?+NT.qh:1260,ws=mm(P.ws,today);
         if(mins>=qh&&mins-qh<PW&&!ws.q){const rg=W.rg&&W.rg[today]||[W.pos||1,Math.min(604,(W.pos||1)+(W.g||5)-1)],rd=(W.lg&&W.lg[today]||[]).length,tot=rg[1]-rg[0]+1;
-          await go('ورد القرآن 📖','ورد اليوم: '+(tot>1?'من صفحة '+AD(rg[0])+' إلى '+AD(rg[1]):'صفحة '+AD(rg[0]))+(rd?'، وقرأت '+AD(rd)+' منها':'')+'. افتح المصحف وأتمّه بإذن الله.','rsk-w');upd.ws={...ws,q:true};nw++}}
+          await go('ورد القرآن 📖','ورد اليوم: '+(tot>1?'من صفحة '+AD(rg[0])+' إلى '+AD(rg[1]):'صفحة '+AD(rg[0]))+(rd?'، وقرأت '+AD(rd)+' منها':'')+'. افتح المصحف وأتمّه بإذن الله.','rsk-w');upd.ws={...ws,q:NOWMS};nw++}}
       /* عبارة اليوم + ملخص الأسبوع + تذكير الغياب */
-      if(live.length&&!qz){const xs=P.xs&&P.xs.d===today?P.xs:{d:today};let ch=false;const win=t=>mins>=t&&mins-t<PW;
-        const fx=async(k,ti,bo)=>{if(xs[k]||!live.length)return;await go(ti,bo,'rsk-x-'+k);xs[k]=true;ch=true;nx++};
+      if(live.length&&!qz){const xs=mm(P.xs,today);let ch=false;const win=t=>mins>=t&&mins-t<PW;
+        const fx=async(k,ti,bo)=>{if(xs[k]||!live.length)return;await go(ti,bo,'rsk-x-'+k);xs[k]=NOWMS;ch=true;nx++};
         if(NT.qd&&S.st){const t=Number.isFinite(+NT.qdh)?+NT.qdh:420;if(win(t)){const q=PH[Math.max(0,diff(S.st,today))%PH.length];await fx('q','عبارة اليوم 🌿',q[0]+(q[1]?' — '+q[1]:''))}}
         if(NT.wk!==0&&S.st&&now.getUTCDay()===5&&win(1080)){let c=0;for(let i=0;i<7;i++)if(S.dn&&S.dn[add(today,-i)])c++;const W=S.mk&&S.mk.wd,wc=W&&W.on?Object.keys(W.dn||{}).filter(k=>k>add(today,-7)&&k<=today).length:0,sk=streak(S);
           if(c>0)await fx('wk','ملخص أسبوعك 📊','أتممت '+AD(c)+' من ٧ أيام'+(sk>1?'، وسلسلتك '+DW(sk):'')+(W&&W.on&&wc?'، وورد القرآن '+DW(wc):'')+'. جزاك الله خيراً، وأسبوعاً مباركاً.')}
@@ -100,22 +101,22 @@ async function runUser(P,S,io){
           if(lv&&(ab.n||0)<lv){await go('اشتقنا لك 🌿','غبت '+AD(ds)+' أيام عن رسوخ. ارجع ولو بخطوة صغيرة، فالقليل الدائم خير.','rsk-ab');upd.ab={u:S.u,n:lv};nx++}}
         if(ch)upd.xs=xs}
       /* أذكار الصباح والمساء والنوم */
-      if(NT.a!==0&&!qz&&live.length){const as=P.as&&P.as.d===today?P.as:{d:today},pt=ptOf(S),Lm=pt?pt.L.min:mins,dnl=((S.az||{}).dn||{})[today]||[],M=S.azm||{};let ch=false;
+      if(NT.a!==0&&!qz&&live.length){const as=mm(P.as,today),pt=ptOf(S),Lm=pt?pt.L.min:mins,dnl=((S.az||{}).dn||{})[today]||[],M=S.azm||{};let ch=false;
         const AT=[['am',pt&&pt.t.f!=null?(pt.t.f+20)%1440:360,'أذكار الصباح 🌅','ابدأ يومك بذكر الله، فهو حصنك لهذا اليوم.'],['pm',pt&&pt.t.m!=null?(pt.t.m-40+1440)%1440:1020,'أذكار المساء 🌇','اختم نهارك بالذكر قبل غروب الشمس.'],['sl',1320,'أذكار النوم 🌙','لا تنم قبل أذكار النوم، حفظك الله.']];
-        for(const[k,t,ti,bo]of AT){if(as[k]||!live.length)continue;if(Lm>=t&&Lm-t<PW&&!(M[k]&&dnl.includes(M[k]))){await go(ti,bo,'rsk-a-'+k);as[k]=true;ch=true;na++}}
+        for(const[k,t,ti,bo]of AT){if(as[k]||!live.length)continue;if(Lm>=t&&Lm-t<PW&&!(M[k]&&dnl.includes(M[k]))){await go(ti,bo,'rsk-a-'+k);as[k]=NOWMS;ch=true;na++}}
         if(ch)upd.as=as}
       /* ملخص العبادات والمناسبات */
-      if(live.length&&!qz&&(NT.wo!==0||NT.oc!==0)){const os=P.os&&P.os.d===today?P.os:{d:today};let ch=false;
-        const win=t=>mins>=t&&mins-t<PW,fire=async(k,ti,bo)=>{if(os[k]||!live.length)return;await go(ti,bo,'rsk-o-'+k);os[k]=true;ch=true;no++},ib=S.ibr,wh=Number.isFinite(+NT.wh)?+NT.wh:1290;
+      if(live.length&&!qz&&(NT.wo!==0||NT.oc!==0)){const os=mm(P.os,today);let ch=false;
+        const win=t=>mins>=t&&mins-t<PW,fire=async(k,ti,bo)=>{if(os[k]||!live.length)return;await go(ti,bo,'rsk-o-'+k);os[k]=NOWMS;ch=true;no++},ib=S.ibr,wh=Number.isFinite(+NT.wh)?+NT.wh:1290;
         if(NT.wo!==0&&ib&&ib.d===today&&ib.n>0&&win(wh))await fire('w','عباداتك اليوم 🤲','باقي عليك '+AD(ib.n)+' من '+AD(ib.t)+' عبادات'+(ib.l&&ib.l.length?': '+ib.l.join('، '):'')+'.');
         if(NT.oc!==0){if(now.getUTCDay()===5&&win(510))await fire('fr','جمعة مباركة 🕌','لا تنس سورة الكهف والإكثار من الصلاة على النبي ﷺ.');
           if(win(1140)){const o=occasion();if(o)await fire(o[0],o[1],o[2])}}
         if(ch)upd.os=os}
       const pd=prayerDue(S);
-      if(pd&&live.length){const ps=P.ps&&P.ps.d===pd.date?P.ps:{d:pd.date};let ch=false;
+      if(pd&&live.length){const ps=mm(P.ps,pd.date);let ch=false;
         for(const k of pd.due){if(ps[k]||!live.length)continue;
           const at=pd.city&&pd.city!=='موقعي الحالي'?' في '+pd.city:'';
-          const ord=['f','z','a','m','i'],nk=ord.find(x=>pd.all&&pd.all[x]>pd.all[k]),f12=t=>{const h=Math.floor(t/60),m=t%60;return AD((h%12||12)+':'+p2(m))+(h<12?' ص':' م')},nxt=nk?' الصلاة القادمة: '+PN[nk]+' '+f12(pd.all[nk])+'.':'';await go('حان وقت '+PN[k]+' 🕌','دخل الآن وقت صلاة '+PN[k]+at+'.'+nxt,'rsk-p-'+k);ps[k]=true;ch=true;np++}
+          const ord=['f','z','a','m','i'],nk=ord.find(x=>pd.all&&pd.all[x]>pd.all[k]),f12=t=>{const h=Math.floor(t/60),m=t%60;return AD((h%12||12)+':'+p2(m))+(h<12?' ص':' م')},nxt=nk?' الصلاة القادمة: '+PN[nk]+' '+f12(pd.all[nk])+'.':'';await go('حان وقت '+PN[k]+' 🕌','دخل الآن وقت صلاة '+PN[k]+at+'.'+nxt,'rsk-p-'+k);ps[k]=NOWMS;ch=true;np++}
         if(ch)upd.ps=ps}
       if(live.length<tokens.length||raw.length>tokens.length)upd.t=live;
       if(Object.keys(upd).length)await io.save(upd)
@@ -144,7 +145,7 @@ async function main(){
     const q=await db.collection('push').where('nb','array-contains',b).get();
     for(const d of q.docs){if(seen.has(d.id))continue;seen.add(d.id);
       try{const P=d.data(),u=await db.collection('users').doc(d.id).get();if(!u.exists)continue;let S;try{const sj=u.data().s;if(typeof sj!=='string'||sj.length>400000)continue;S=JSON.parse(sj)}catch(e){continue}
-        const f=await runUser(P,S,{send,save:async upd=>{await d.ref.set(upd,{merge:true})}});if(f>0)nFire++;
+        const f=await runUser(P,S,{send,save:async upd=>{await d.ref.update(upd)}});if(f>0)nFire++;
         else{const pd=prayerDue(S),pt=ptOf(S),mk=o=>o&&typeof o==='object'?Object.keys(o).filter(k=>o[k]===true).join(''):'';
           console.log('مجدول ولم يُرسل ...'+d.id.slice(-4),'· دلو',new Date((b+1)*BK).toISOString().slice(11,16)+'Z','· الآن',new Date(NOWMS).toISOString().slice(11,19)+'Z','· due:',pd?pd.due.join(''):'null','· منذ دخول الوقت (د):',pt?Object.keys(pt.t).map(k=>k+Math.round(pt.L.min-pt.t[k])).join(','):'null','· ps:',P.ps?P.ps.d+':'+mk(P.ps):'-','· رموز:',(P.t||[]).length)}}
       catch(e){console.error('تخطي مستخدم بسبب خطأ',d.id,e&&e.code||e&&e.message)}}}
