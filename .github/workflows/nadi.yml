@@ -15,8 +15,11 @@ jobs:
         with:
           node-version: 20
       - run: node nadi.js
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
       - run: |
           git config user.name nadi-bot
           git config user.email nadi-bot@users.noreply.github.com
           git add nadi.json
+          if [ -d audio ]; then git add audio; fi
           git diff --cached --quiet || (git commit -m "nadi sync" && git pull --rebase && git push)
