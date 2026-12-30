@@ -105,6 +105,11 @@ async function runUser(P,S,io){
         const AT=[['am',pt&&pt.t.f!=null?(pt.t.f+20)%1440:360,'أذكار الصباح 🌅','ابدأ يومك بذكر الله، فهو حصنك لهذا اليوم.'],['pm',pt&&pt.t.m!=null?(pt.t.m-40+1440)%1440:1020,'أذكار المساء 🌇','اختم نهارك بالذكر قبل غروب الشمس.'],['sl',1320,'أذكار النوم 🌙','لا تنم قبل أذكار النوم، حفظك الله.']];
         for(const[k,t,ti,bo]of AT){if(as[k]||!live.length)continue;if(Lm>=t&&Lm-t<PW&&!(M[k]&&dnl.includes(M[k]))){await go(ti,bo,'rsk-a-'+k);as[k]=NOWMS;ch=true;na++}}
         if(ch)upd.as=as}
+      /* أوقات يُرجى فيها الدعاء: عصر الجمعة، عرفة، ليالي الوتر من العشر الأواخر (نفس شروط التطبيق ومفتاحه) */
+      if((S.az||{}).jwr!==0&&!qz&&live.length){const du=mm(P.du,today),h=hijri(today),pt=ptOf(S),win=t=>mins>=t&&mins-t<PW;
+        const asr=pt&&pt.t.a!=null&&pt.L.d===now.getUTCDate()?(pt.t.a+15)%1440-pt.L.min+mins:960;
+        const af=h&&h.m===12&&h.d===9?'يوم عرفة':now.getUTCDay()===5?'عصر الجمعة':'',ng=h&&h.m===9&&h.d>=20&&h.d<=28&&h.d%2===0?'ليلة وتر من العشر الأواخر':'';
+        for(const[k,w,t]of[['af',af,asr],['ng',ng,1260]]){if(!w||du[k]||!live.length||!win(t))continue;await go('وقت دعاء 🤲',w+': لا تنس جوامع الدعاء.','rsk-a-du');du[k]=NOWMS;upd.du=du;na++}}
       /* ملخص العبادات والمناسبات */
       if(live.length&&!qz&&(NT.wo!==0||NT.oc!==0)){const os=mm(P.os,today);let ch=false;
         const win=t=>mins>=t&&mins-t<PW,fire=async(k,ti,bo)=>{if(os[k]||!live.length)return;await go(ti,bo,'rsk-o-'+k);os[k]=NOWMS;ch=true;no++},ib=S.ibr,wh=Number.isFinite(+NT.wh)?+NT.wh:1290;
