@@ -447,6 +447,11 @@ nav button svg{flex:none}
 .azcr b{position:relative;font:700 34px/1 'RskM'}
 .azcr svg.ckk{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;position:relative}
 .azcr.pu{animation:azPc .26s}
+.azsb summary,.azok{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:calc(50% - 68px);min-height:40px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:700 13px/1.4 RskM,sans-serif;cursor:pointer;z-index:4;display:grid;place-items:center;list-style:none;text-align:center}
+.azsb summary{right:12px;color:var(--mut)}
+.azsb summary::-webkit-details-marker{display:none}
+.azok{left:12px;color:var(--pri-t)}
+.azsb>div{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);max-height:50%;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;font-size:16px;line-height:1.9;color:var(--mut);white-space:pre-line;z-index:5}
 @keyframes azPc{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.09)}100%{transform:translateX(-50%) scale(1)}}
 .azcr.dn{background:linear-gradient(135deg,var(--h1),var(--new));color:#fff}
 .azcr.dn .rg{display:none}
@@ -2270,7 +2275,7 @@ body:has(#nv:not([hidden]):not(:empty)):not(.mdo):not(.nonav) #mdp{bottom:calc(8
 :root:not(#x):not(#y):not(#z) #mr .mcd .on .tp{color:#fff!important}
 :root:not(#x):not(#y):not(#z) #mr .mcd a{color:var(--rbi)!important}
 :root:not(#x):not(#y):not(#z) #mr [data-t=d] .mcd :is(button.go,.msb2 button,button.on){background-color:color-mix(in srgb,var(--pm) 85%,#fff)!important}</style>
-<script>(function(){try{if(true){document.documentElement.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>(function(){try{var d=document.documentElement,i=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(i)d.classList.add("ios");var lo=i||(/Android/.test(navigator.userAgent)&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)));if(lo&&!i)d.classList.add("lowend");var p=localStorage.getItem("rsk_pf");if(p==="1"||(p===null&&lo))d.classList.add("rm");if(lo&&localStorage.getItem("rsk_gl")===null){d.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>var APPV="v 2026.12.31-b";window.__pf=[];try{var __t=function(l){for(var e of l.getEntries()){var sc=(e.scripts||[]).map(function(x){return(x.sourceFunctionName||x.invoker||"?")+"@"+Math.round(x.duration)}).slice(0,3).join(",");var en=e.startTime+e.duration;window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:Math.round(e.blockingDuration||0),s:sc,r:e.renderStart?Math.round(en-e.renderStart):0,y:e.styleAndLayoutStart?Math.round(en-e.styleAndLayoutStart):0});if(window.__pf.length>60){window.__pf.sort(function(a,b){return b.d-a.d});window.__pf.length=40}}};new PerformanceObserver(__t).observe({type:"long-animation-frame",buffered:true})}catch(e){try{new PerformanceObserver(function(l){for(var e of l.getEntries())window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:0,s:""})}).observe({type:"longtask",buffered:true})}catch(x){}}</script><style id="pal4">:root{--pm:#0f6b55;--p2:#af5c25;--p3:#efa552;--p3i:#1d1a16;--ptl:#f5efe0}
+<script>(function(){try{if(true){document.documentElement.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>(function(){try{var d=document.documentElement,i=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(i)d.classList.add("ios");var lo=i||(/Android/.test(navigator.userAgent)&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)));if(lo&&!i)d.classList.add("lowend");var p=localStorage.getItem("rsk_pf");if(p==="1"||(p===null&&lo))d.classList.add("rm");if(lo&&localStorage.getItem("rsk_gl")===null){d.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>var APPV="v 2026.12.31-d";window.__pf=[];try{var __t=function(l){for(var e of l.getEntries()){var sc=(e.scripts||[]).map(function(x){return(x.sourceFunctionName||x.invoker||"?")+"@"+Math.round(x.duration)}).slice(0,3).join(",");var en=e.startTime+e.duration;window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:Math.round(e.blockingDuration||0),s:sc,r:e.renderStart?Math.round(en-e.renderStart):0,y:e.styleAndLayoutStart?Math.round(en-e.styleAndLayoutStart):0});if(window.__pf.length>60){window.__pf.sort(function(a,b){return b.d-a.d});window.__pf.length=40}}};new PerformanceObserver(__t).observe({type:"long-animation-frame",buffered:true})}catch(e){try{new PerformanceObserver(function(l){for(var e of l.getEntries())window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:0,s:""})}).observe({type:"longtask",buffered:true})}catch(x){}}</script><style id="pal4">:root{--pm:#0f6b55;--p2:#af5c25;--p3:#efa552;--p3i:#1d1a16;--ptl:#f5efe0}
 @media(prefers-color-scheme:light){:root:not(#x):not([data-theme="dark"]){--bg:var(--ptl)}}
 :root:not(#x)[data-theme="light"]{--bg:var(--ptl)}
 :root:not(#x) .bt.w[style*="--p3"]{background:linear-gradient(150deg,var(--p3),color-mix(in srgb,var(--p3) 84%,#000));color:var(--p3i)}
@@ -4063,17 +4068,20 @@ function azPinT(i){const d=azS(),t=AZD.ch[i].t,p=[...azPins()],x=p.indexOf(t);if
 function azPinR(){azS().pin=null;sv();azR()}
 function azBk(){AZs.v=AZs.pv==='all'?'all':'home';azR()}
 function azCtH(c,j){const cur=c.it[j].c,rem=azRem(c,j),C=2*Math.PI*43;return`<svg class="rg" viewBox="0 0 92 92"><circle class="tr" cx="46" cy="46" r="43"/><circle class="pg" cx="46" cy="46" r="43" stroke-dasharray="${C}" stroke-dashoffset="${C*rem/cur}"/></svg>${rem===0?azI('ck').replace('<svg','<svg class="ckk"'):`<b>${n(rem)}</b>`}`}
-function azCardH(c,q){const it=c.it[q],cur=it.c,sh=it.x.length<150;return`<div class="azk" data-i="${q}"><div class="azcen">${it.u?'<span class="azmy">ذكر أضفته</span>':''}${cur>1?`<span class="azbd">كرّره ${n(cur)} ${cur>10?'مرة':'مرات'}</span>`:`<span class="azbd">مرة واحدة</span>`}</div><div class="azx ${sh?'c':'j'}${it.u?' u':''}">${mkEsc(it.x)}</div>${it.s?`<details class="azsr"><summary>المصدر والفضل</summary>${mkEsc(it.s)}</details>`:''}</div>`}
+function azCardH(c,q){const it=c.it[q],cur=it.c,sh=it.x.length<150;return`<div class="azk" data-i="${q}"><div class="azcen">${it.u?'<span class="azmy">ذكر أضفته</span>':''}${cur>1?`<span class="azbd">كرّره ${n(cur)} ${cur>10?'مرة':'مرات'}</span>`:`<span class="azbd">مرة واحدة</span>`}</div><div class="azx ${sh?'c':'j'}${it.u?' u':''}">${mkEsc(it.x)}</div></div>`}
+/* المصدر وزر «أكملت» أسفل الصفحة على جانبي العدّاد */
+function azBarH(c,j){const it=c.it[j];return`${it.s?`<details class="azsb"><summary>المصدر والفضل</summary><div>${mkEsc(it.s)}</div></details>`:''}${it.c>=10&&azRem(c,j)>0?`<button class="azok" onclick="azOk()">أكملت ✓</button>`:''}`}
+function azOk(){if(azAn)return;const c=AZD.ch[AZs.ch],j=AZs.i,o=document.querySelector('#az .azok');if(azRem(c,j)<1)return;AZs.ct[c.id+'|'+j]=1;if(o)o.remove();azTap()}
 function azRead(){const c=AZD.ch[AZs.ch],N=c.it.length,j=AZs.i,rem=azRem(c,j),key=c.id+'|'+j,fv=azS().fv.includes(key),fs=azS().fs,dnN=c.it.filter((_,q)=>azRem(c,q)===0).length;return`<div class="azq" style="--fs:${fs}"><div class="azqb"><div class="azt"><button class="azb" onclick="azBk()" aria-label="رجوع">${azI('back')}</button><h2 style="font-size:20px">${mkEsc(c.t)}</h2><button class="azb" onclick="azEd()" aria-label="تعديل الباب">${azI('edit')}</button><button class="azb" onclick="azFs()" aria-label="حجم الخط">${azI('aa')}</button><button class="azb ${fv?'on':''}" onclick="azFv('${key}')" aria-label="مفضلة">${azI('star')}</button></div><div class="azp"><i style="width:${Math.round(dnN/N*100)}%"></i></div><div class="azi"><span>الذكر ${n(j+1)} من ${n(N)}</span><span>أنجزت ${n(dnN)}</span></div></div>
 <div class="azvp" id="azvp">${[j-1,j,j+1].filter(q=>q>=0&&q<N).map(q=>azCardH(c,q)).join('')}</div>
-<div class="azcr ${rem===0?'dn':''}" id="azct">${azCtH(c,j)}</div></div>`}
+<div class="azcr ${rem===0?'dn':''}" id="azct">${azCtH(c,j)}</div><div class="azbar">${azBarH(c,j)}</div></div>`}
 let azOff=0,azAn=null;
 /* تقليب الذكر دون إعادة بناء الشاشة: يمنع ومضة الفراغ */
 function azPg(){const vp=$('azvp');if(!vp){azR();return}const c=AZD.ch[AZs.ch],j=AZs.i,N=c.it.length,key=c.id+'|'+j;
 vp.querySelectorAll('.azk').forEach(el=>{if(Math.abs(+el.dataset.i-j)>1)el.remove()});
 [j-1,j,j+1].forEach(q=>{if(q>=0&&q<N&&!vp.querySelector('.azk[data-i="'+q+'"]'))vp.insertAdjacentHTML('beforeend',azCardH(c,q))});azPos();
 const h=document.createElement('div');h.innerHTML=azRead();
-['.azt','.azp i','.azi','#azct'].forEach(k=>{const a=document.querySelector('#az '+k),b=h.querySelector(k);if(!a||!b)return;if(k==='.azp i')a.style.width=b.style.width;else{a.innerHTML=b.innerHTML;if(k==='#azct')a.className=b.className}})}
+['.azt','.azp i','.azi','#azct','.azbar'].forEach(k=>{const a=document.querySelector('#az '+k),b=h.querySelector(k);if(!a||!b)return;if(k==='.azp i')a.style.width=b.style.width;else{a.innerHTML=b.innerHTML;if(k==='#azct')a.className=b.className}})}
 function azPos(){const vp=$('azvp');if(!vp)return;const W=vp.offsetWidth,j=AZs.i;vp.querySelectorAll('.azk').forEach(el=>{el.style.transform='translate3d('+((j-+el.dataset.i)*W+azOff)+'px,0,0)'})}
 function azAnimTo(target,cb){const vp=$('azvp');if(!vp||matchMedia('(prefers-reduced-motion:reduce)').matches){azOff=target;cb();return}
 const W=vp.offsetWidth,from=azOff,t0=performance.now(),dur=Math.max(110,Math.min(300,Math.abs(target-from)/W*340));azAn={id:0};
@@ -4090,7 +4098,7 @@ if(e.type!=='pointercancel'&&(Math.abs(off)>W*.22||(Math.abs(q0.v)>.45&&q0.v*off
 if((d>0&&j>=c.it.length-1)||(d<0&&j<=0))d=0;
 if(d){azAnimTo(d*W,()=>{AZs.i=j+d;azOff=0;azPg()})}else azAnimTo(0,()=>{azOff=0;azPos()})};
 vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
-q.addEventListener('click',e=>{if(sw){sw=false;return}if(e.target.closest('.azqb,button,summary,.azsr,a'))return;azTap()})}
+q.addEventListener('click',e=>{if(sw){sw=false;return}if(e.target.closest('.azqb,button,summary,.azsb,a'))return;azTap()})}
 function azStep(d){const c=AZD.ch[AZs.ch],ni=AZs.i+d;if(ni<0||ni>=c.it.length||azAn)return;const vp=$('azvp');if(!vp){AZs.i=ni;azR();return}azAnimTo(d*vp.offsetWidth,()=>{AZs.i=ni;azOff=0;azPg()})}
 function azTap(){if(azAn)return;const c=AZD.ch[AZs.ch],j=AZs.i,N=c.it.length,k=c.id+'|'+j,r=azRem(c,j),all=()=>c.it.every((_,q)=>azRem(c,q)===0);
 if(r===0){if(j<N-1)azStep(1);else if(all())azFin();else azToast('بقيت أذكار لم تُكمل');return}
@@ -5153,4 +5161,10 @@ let warmed=0;setInterval(()=>{const m=document.getElementById('mr');if(!warmed&&
 
 <script>/* -d: إعادة الرسم لو ما ظهرت «كمّل محل وقفت» أول مرة */
 addEventListener('load',()=>setTimeout(()=>{try{if(tab==='h'&&document.querySelector('.hstk')&&!document.querySelector('.hcn')&&hmCont())R()}catch(e){}},400));</script>
+<script>/* -d: تطبيق التحديث في نفس الفتحة (APK فقط) */
+(()=>{let used=0,shown=0;const mark=()=>used=1;addEventListener('pointerdown',mark,{capture:true,once:true});addEventListener('keydown',mark,{capture:true,once:true});
+const look=async()=>{const p=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RskBars;if(shown||!p||!p.pending)return;try{const r=await p.pending();if(shown||!r||!r.fresh)return}catch(_){return}shown=1;
+if(!used){location.reload();return}
+const b=document.createElement('button');b.id='rskup';b.textContent='وصل تحديث جديد — اضغط لتطبيقه';b.style.cssText='position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;min-height:48px;border:0;border-radius:14px;background:#0f2e2e;color:#fff;font:700 15px RskM,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)';b.onclick=()=>location.reload();document.body.appendChild(b);setTimeout(()=>b.remove(),15000)};
+[3,7,12,20,35,60,100].forEach(t=>setTimeout(look,t*1000))})();</script>
 </body></html>
