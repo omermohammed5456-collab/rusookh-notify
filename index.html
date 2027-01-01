@@ -2275,7 +2275,7 @@ body:has(#nv:not([hidden]):not(:empty)):not(.mdo):not(.nonav) #mdp{bottom:calc(8
 :root:not(#x):not(#y):not(#z) #mr .mcd .on .tp{color:#fff!important}
 :root:not(#x):not(#y):not(#z) #mr .mcd a{color:var(--rbi)!important}
 :root:not(#x):not(#y):not(#z) #mr [data-t=d] .mcd :is(button.go,.msb2 button,button.on){background-color:color-mix(in srgb,var(--pm) 85%,#fff)!important}</style>
-<script>(function(){try{if(true){document.documentElement.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>(function(){try{var d=document.documentElement,i=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(i)d.classList.add("ios");var lo=i||(/Android/.test(navigator.userAgent)&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)));if(lo&&!i)d.classList.add("lowend");var p=localStorage.getItem("rsk_pf");if(p==="1"||(p===null&&lo))d.classList.add("rm");if(lo&&localStorage.getItem("rsk_gl")===null){d.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>var APPV="v 2026.12.31-g";window.__pf=[];try{var __t=function(l){for(var e of l.getEntries()){var sc=(e.scripts||[]).map(function(x){return(x.sourceFunctionName||x.invoker||"?")+"@"+Math.round(x.duration)}).slice(0,3).join(",");var en=e.startTime+e.duration;window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:Math.round(e.blockingDuration||0),s:sc,r:e.renderStart?Math.round(en-e.renderStart):0,y:e.styleAndLayoutStart?Math.round(en-e.styleAndLayoutStart):0});if(window.__pf.length>60){window.__pf.sort(function(a,b){return b.d-a.d});window.__pf.length=40}}};new PerformanceObserver(__t).observe({type:"long-animation-frame",buffered:true})}catch(e){try{new PerformanceObserver(function(l){for(var e of l.getEntries())window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:0,s:""})}).observe({type:"longtask",buffered:true})}catch(x){}}</script><style id="pal4">:root{--pm:#0f6b55;--p2:#af5c25;--p3:#efa552;--p3i:#1d1a16;--ptl:#f5efe0}
+<script>(function(){try{if(true){document.documentElement.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>(function(){try{var d=document.documentElement,i=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(i)d.classList.add("ios");var lo=i||(/Android/.test(navigator.userAgent)&&((navigator.deviceMemory&&navigator.deviceMemory<=3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)));if(lo&&!i)d.classList.add("lowend");var p=localStorage.getItem("rsk_pf");if(p==="1"||(p===null&&lo))d.classList.add("rm");if(lo&&localStorage.getItem("rsk_gl")===null){d.classList.add("nogl");var g=document.getElementById("gls");if(g)g.disabled=true}}catch(e){}})()</script><script>var APPV="v 2026.12.31-j";window.__pf=[];try{var __t=function(l){for(var e of l.getEntries()){var sc=(e.scripts||[]).map(function(x){return(x.sourceFunctionName||x.invoker||"?")+"@"+Math.round(x.duration)}).slice(0,3).join(",");var en=e.startTime+e.duration;window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:Math.round(e.blockingDuration||0),s:sc,r:e.renderStart?Math.round(en-e.renderStart):0,y:e.styleAndLayoutStart?Math.round(en-e.styleAndLayoutStart):0});if(window.__pf.length>60){window.__pf.sort(function(a,b){return b.d-a.d});window.__pf.length=40}}};new PerformanceObserver(__t).observe({type:"long-animation-frame",buffered:true})}catch(e){try{new PerformanceObserver(function(l){for(var e of l.getEntries())window.__pf.push({t:Math.round(e.startTime),d:Math.round(e.duration),b:0,s:""})}).observe({type:"longtask",buffered:true})}catch(x){}}</script><style id="pal4">:root{--pm:#0f6b55;--p2:#af5c25;--p3:#efa552;--p3i:#1d1a16;--ptl:#f5efe0}
 @media(prefers-color-scheme:light){:root:not(#x):not([data-theme="dark"]){--bg:var(--ptl)}}
 :root:not(#x)[data-theme="light"]{--bg:var(--ptl)}
 :root:not(#x) .bt.w[style*="--p3"]{background:linear-gradient(150deg,var(--p3),color-mix(in srgb,var(--p3) 84%,#000));color:var(--p3i)}
@@ -5217,7 +5217,81 @@ const b=document.createElement('button');b.id='rskup';b.textContent='وصل تح
 ['e-from','.hzt','اختر مسار الحفظ.'],
 ['e-rate','.tr[onclick^="pickN"]','اختر مقدار الحفظ اليومي.'],
 ['e-apply','[onclick="chg()"]','طبّق المسار الجديد.'],
-['e-reset','#rs','يمسح خطتك ويبدأ من جديد. انتبه!']];
+['e-reset','#rs','يمسح خطتك ويبدأ من جديد. انتبه!'],
+['b-last','#msh [onclick^="vzTab=\'l\'"]','آخر الصفحات التي فتحتها.'],
+['b-marks','#msh [onclick^="vzTab=\'g\'"]','العلامات التي وضعتها.'],
+['b-notes','#msh [onclick^="vzTab=\'n\'"]','ملاحظاتك على الآيات.'],
+['b-close','#msh .mxc','أغلق النافذة من هنا.'],
+['tj-on','#msh [onclick="tjSet(true)"]','فعّل تلوين أحكام التجويد.'],
+['s-q','#msq','اكتب كلمة أو جزءاً من آية للبحث.'],
+['i-sur','#msh [onclick^="mkIT=\'s\'"]','فهرس السور.'],
+['i-juz','#msh [onclick^="mkIT=\'j\'"]','فهرس الأجزاء.'],
+['i-page','#mgo','اكتب رقم الصفحة ثم اضغط «اذهب».'],
+['w-tpl','#msh [onclick*="ktTpl"]','ابدأ ختمة جاهزة بضغطة.'],
+['w-new','#msh .go[onclick="ktNew()"]','أو أنشئ ختمة على مقاسك.'],
+['o-tf','#msh [onclick^="mkTf("]','اختر التفسير.'],
+['o-th','#msh [onclick^="mkTh("]','مظهر المصحف.'],
+['o-dl','#msh [onclick="mkDl(\'t\')"]','نزّل التفسير ليعمل بلا إنترنت.'],
+['v-qari','#msh select','اختر القارئ.'],
+['v-rep','#msh [onclick="vaRep(\'ev\')"]','كم مرة تتكرر كل آية.'],
+['v-rng','#msh [onclick="vaRep(\'rr\')"]','كم مرة يتكرر المقطع كله.'],
+['v-spd','#msh [onclick^="vaSpd()"]','سرعة التلاوة.'],
+['v-run','#msh [onclick="vaRun()"]','شغّل المقطع المحدد.'],
+['v-page','#msh [onclick="vaRunPage()"]','استمع للصفحة الحالية.'],
+['v-sura','#msh [onclick="vaRunSura()"]','استمع للسورة كاملة.'],
+['v-dl','#msh [onclick="vaDl()"]','نزّل التلاوة لتسمعها بلا إنترنت.'],
+['ts-mic','[onclick="tsMic()"]','ابدأ التسميع أو أوقفه.'],
+['ts-eye','[onclick="tsEye()"]','أظهر النص أو أخفه.'],
+['ts-word','[onclick="tsPeek(0)"]','اكشف كلمة واحدة إذا توقفت.'],
+['ts-aya','[onclick="tsPeek(1)"]','اكشف الآية كاملة.'],
+['ts-stop','[onclick="tsStop()"]','أنهِ التسميع.'],
+['ts-flip','[onclick^="tsFlip("]','خيار للتسميع، فعّله أو أوقفه.'],
+['a-search','#az [onclick="azGo(\'search\')"]','ابحث في الأذكار.'],
+['a-favs','#az [onclick="azGo(\'fav\')"]','أذكارك المفضلة.'],
+['a-start','#az .azgo[onclick^="azOpenCh"]','ابدأ ورد الأذكار المناسب للوقت.'],
+['a-remind','#az [onclick="jwTg()"]','تذكير بأوقات الأذكار.'],
+['a-pin','#az [onclick="azGo(\'pin\')"]','اختر الأبواب التي تظهر هنا.'],
+['a-all','#az [onclick="azGo(\'all\')"]','بقية أبواب الأذكار.'],
+['z-wird','#tz .tzr','اضغط الورد لتبدأ التسبيح.'],
+['z-ed','#tz .ed','عدّل الورد.'],
+['z-new','#tz [onclick="tzEd(null)"]','أنشئ ورداً جديداً.'],
+['z-vib','#tzvb','تشغيل الاهتزاز أو إيقافه.'],
+['z-undo','#tz [onclick="tzUndo()"]','تراجع عن آخر تسبيحة.'],
+['z-reset','#tz [onclick="tzRst()"]','صفّر عدّاد اليوم.'],
+['z-goal','#tzm [onclick^="tzSetG"]','اختر هدف العدد.'],
+['z-icon','#tzm [onclick^="tzSetK"]','اختر رمز الورد.'],
+['i-cu','#ib [onclick="ibGo(\'cu\')"]','خصّص قائمة العبادات.'],
+['i-sn','#ib .ibsn','تابع السنن.'],
+['i-loc','#ib .ibloc','غيّر مدينتك لأوقات الصلاة.'],
+['i-pray','#ib .ibp','اضغط الصلاة بعد أدائها.'],
+['i-sunna','#ib .ibc','وعلّم السنن والرواتب.'],
+['i-add','#ib .ibfab','أضف عبادة خاصة بك.'],
+['i-city','.ibsv[onclick="ibGeo()"]','حدّد مدينتك من موقعك، أو اخترها من القائمة.'],
+['q-cal','#qb [onclick="qbCal()"]','إذا كان الاتجاه غير دقيق فعاير البوصلة.'],
+['s-noti','[onclick="stGo(\'n\')"]','الأذان والإشعارات: فعّل التذكيرات التي تريدها.'],
+['s-look','[onclick="stGo(\'a\')"]','المظهر: الألوان والوضع المظلم.'],
+['s-icons','[onclick="stGo(\'w\')"]','أيقونات واختصارات على شاشة جوالك.'],
+['s-data','[onclick="stGo(\'d\')"]','التنزيل للعمل بلا إنترنت، والنسخ الاحتياطي.'],
+['s-about','[onclick="stGo(\'i\')"]','معلومات عن رسوخ.'],
+['n-on','[onclick="pOn()"]','فعّل الإشعارات ليصلك التذكير.'],
+['n-hifz','[onclick="ntTg(\'h\')"]','كل مفتاح يشغّل تذكيراً أو يوقفه.'],
+['n-quiet','[onclick="ntTg(\'z\')"]','ساعات الهدوء: لا إشعارات فيها.'],
+['n-test','[onclick="ntTest()"]','جرّب وصول الإشعار.'],
+['l-full','[onclick="fsTg()"]','ملء الشاشة.'],
+['l-theme','[onclick="thSet(\'\')"]','اختر فاتحاً أو داكناً أو تلقائياً.'],
+['l-pal','[onclick^="palSet("]','غيّر ألوان التطبيق.'],
+['l-perf','[onclick="pfTg()"]','للجوالات الضعيفة: يخفف الحركة.'],
+['l-rep','[onclick="pfRep()"]','انسخ تقرير الأداء عند وجود بطء.'],
+['w-add','[onclick="scSheet(\'mk\')"]','طريقة إضافة اختصار للمصحف.'],
+['d-off','#mkoffb','نزّل المصحف ليعمل بلا إنترنت.'],
+['d-bk','[onclick="bk()"]','احفظ نسخة من بياناتك في ملف.'],
+['md-rc','[onclick^="MDs.tab=\'rc\'"]','القرّاء وتلاواتهم.'],
+['md-rd','[onclick^="MDs.tab=\'rd\'"]','الإذاعات.'],
+['md-tv','[onclick^="MDs.tab=\'tv\'"]','البث المباشر.'],
+['md-dl','[onclick^="MDs.tab=\'dl\'"]','ما نزّلته للاستماع بلا إنترنت.'],
+['md-q','#mdq','ابحث بالاسم.'],
+['md-chk','[onclick="mdChk()"]','افحص الاتصال عند تعذر التشغيل.'],
+['s-again','#rskagain','تعيد عرض فقاعات التعريف كلها.']];
 const load=()=>{let a={};try{a=JSON.parse(localStorage.getItem('rsk_tips'))||{}}catch(_){}return Object.assign(a,S&&S.tips)};
 const save=ids=>{const a=load();ids.forEach(i=>a[i]=1);try{localStorage.setItem('rsk_tips',JSON.stringify(a))}catch(_){}try{S.tips=a;sv()}catch(_){}};
 const shows=e=>{const r=e.getBoundingClientRect();if(!r.width||!r.height||(e.checkVisibility&&!e.checkVisibility({opacityProperty:true,visibilityProperty:true})))return null;const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return t&&(e===t||e.contains(t))?r:null};
@@ -5229,9 +5303,12 @@ box.innerHTML=`<div style="position:fixed;left:${r.left-5}px;top:${r.top-5}px;wi
 box.querySelector('p').textContent=text;
 ['click','pointerdown','pointerup','touchstart'].forEach(n=>box.addEventListener(n,v=>{v.stopPropagation();const a=n==='click'&&v.target.dataset.a;if(!a)return;save(a==='all'?T.map(x=>x[0]):[id]);close();tick(true)}));
 (document.fullscreenElement||document.body).appendChild(box)}
+/* زر إعادة العرض في صفحة الإعدادات */
+const again=()=>{const l=document.querySelector('[onclick="stGo(\'i\')"]');if(!l||document.getElementById('rskagain'))return;const b=document.createElement('button');b.id='rskagain';b.textContent='إعادة عرض التعريف بالأزرار';b.style.cssText='display:block;width:100%;min-height:52px;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:700 15px RskM,sans-serif;cursor:pointer';b.onclick=()=>{try{localStorage.removeItem('rsk_tips')}catch(_){}S.tips={};try{sv()}catch(_){}tb('h')};l.after(b)};
+setInterval(again,300);
 const tick=now=>{if(document.hidden||typeof S==='undefined'||!S)return;
-if(box){if(!tgt.isConnected||!tgt.getClientRects().length)close();return}
+if(box){const h=document.fullscreenElement||document.body;if(!tgt.isConnected||!tgt.getClientRects().length)close();else if(box.parentElement!==h)h.appendChild(box);return}
 if(document.getElementById('hzs'))return;
 const seen=load();for(const [id,q,text] of T){if(seen[id])continue;const e=document.querySelector(q),r=e&&shows(e);if(!r)continue;const k=id+Math.round(r.top)+','+Math.round(r.left);if(!now&&last!==k){last=k;return}show(id,e,r,text);return}};
-setInterval(tick,400)})();</script>
+setInterval(tick,400);addEventListener('fullscreenchange',()=>tick())})();</script>
 </body></html>
